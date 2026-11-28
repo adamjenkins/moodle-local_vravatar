@@ -25,9 +25,12 @@ hair, hats, glasses, costumes and legs. The version numbers that state this (`ve
 - **Legs and walking:** the preview shows the whole avatar, arms that move, and buttons to see it
   walk and wave.
 - **A real wave, and moves:** the wave raises the arm to the side and rocks the forearm, palm to
-  the front. "Bust a move" plays a short dance (a spin, a shuffle, a disco point, a jump, the
-  robot, and a hat tip when you wear a hat). In the full-length view the avatar now and then
-  plays one by itself, unless your device asks for reduced motion.
+  the front. "Bust a move" plays a short dance, and the list beside it picks one by name: the dab,
+  the horse-riding dance, the Macarena, the arm letters (Y-M-C-A), the chicken dance, the zombie
+  walk, the moonwalk, the twist, the running man, the Charleston, the can-can kick, the sprinkler,
+  the robot, the disco point, a step-touch, a spin, a star jump, and a hat tip when you wear a hat.
+  Arms and legs both move. In the full-length view the avatar now and then plays one by itself,
+  unless your device asks for reduced motion.
 - **A better-balanced face:** the eyes, nose and mouth sit lower and the chin is shorter on every
   head shape. A new "Face layout" choice (balanced, high eyes, low eyes, long nose, compact) moves
   them a little more. Avatars saved before get the new balanced layout.

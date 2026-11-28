@@ -23,7 +23,10 @@ All notable changes to this plugin are documented here. The format follows
 - The full-length preview with moving arms, walk and wave buttons; a "Bust a move" button
   (`data-action="demomove"`) that plays the avatar builder's moves (`avatar.move()`, VR room's
   `avatarmotion` `MOVES`), and moves played by themselves in the full-length view (not with
-  `prefers-reduced-motion`). The wave in that view is the builder's wave move.
+  `prefers-reduced-motion`). The wave in that view is the builder's wave move. A list beside the
+  button plays a move by name (`move_<id>` strings): wave, hattip, dab, horseride, macarena,
+  letters, chicken, zombie, moonwalk, twist, runningman, charleston, cancan, sprinkler, robot,
+  disco, shuffle, spin, jump. The floss was taken out again (no `move_floss`).
 - `facelayout` (`balanced` by default; `higheyes`, `loweyes`, `longnose`, `compact`): the face's
   vertical layout, in the face tab's first section.
 - Hats `piratehat` (skull and crossbones, feather) and `fez`.
