@@ -218,8 +218,9 @@ Feature: Users design their own VR avatar
     Then I should see "Fun and fantasy"
     And I should see "Computers"
     And I should see "Travel"
-    And I press "Suits"
-    And I should see "by Ian MacGillivray, CC BY 3.0"
+    # The computers: the one CC BY model shows its credit under its picture.
+    And I press "Computers"
+    And I should see "by Robert Schlyter, CC BY 3.0"
     And the field "No costume" matches value "1"
     When I press "Fun and fantasy"
     And I set the field "Pirate captain" to "1"
@@ -244,12 +245,12 @@ Feature: Users design their own VR avatar
   Scenario: Without JavaScript a costume is saved and kept
     Given I log in as "student1"
     And I visit "/local/vravatar/index.php"
-    When I set the field "Mini woman C" to "1"
+    When I set the field "Old television" to "1"
     And I press "Save"
     Then I should see "Your avatar was saved."
-    And the field "Mini woman C" matches value "1"
+    And the field "Old television" matches value "1"
     And I should see "Credits for the costume models"
-    And I should see "Mini Characters (character-male-a)"
+    And I should see "Television Vintage"
     And I should not see "Blocky"
     And I should not see "Pirate hat"
 

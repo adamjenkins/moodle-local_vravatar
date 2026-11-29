@@ -1244,6 +1244,48 @@ const setupMoveMenu = (root, preview, whole) => {
 };
 
 /**
+ * Start the 3D preview, when the browser has WebGL: the zoom and camera buttons, the moves menu and
+ * the walk, wave and move demos; without it, the fallback picture stays.
+ *
+ * @param {HTMLElement} root The designer.
+ * @param {HTMLFormElement} form The design form.
+ * @param {Object} config The page's settings.
+ * @param {Function} status Shows a line in the status region.
+ * @param {Object} str The designer's strings.
+ * @returns {Object} {preview, setZoom}, each null without a preview.
+ */
+const startPreview = (root, form, config, status, str) => {
+    const canvas = root.querySelector('[data-region="canvas"]');
+    if (!hasWebgl()) {
+        return {preview: null, setZoom: null};
+    }
+    canvas.hidden = false;
+    const preview = createPreview(canvas, readForm(form, config.defaults), readAssets(form), config);
+    if (!preview) {
+        canvas.hidden = true;
+        return {preview: null, setZoom: null};
+    }
+    root.querySelector('[data-region="fallback"]').hidden = true;
+    root.querySelector('[data-region="previewhelp"]').hidden = false;
+    const setZoom = setupZoom(root.querySelector('[data-action="zoom"]'), preview);
+    setupCamera(root.querySelector('[data-action="camera"]'), preview, status, str);
+    setupMoveMenu(root, preview, () => (setZoom ? setZoom.whole() : null));
+    ['walk', 'wave', 'move'].forEach((what) => {
+        const button = root.querySelector('[data-action="demo' + what + '"]');
+        if (button) {
+            button.hidden = false;
+            button.addEventListener('click', () => {
+                if (setZoom) {
+                    setZoom.whole();
+                }
+                preview.demo(what);
+            });
+        }
+    });
+    return {preview, setZoom};
+};
+
+/**
  * Start the designer.
  *
  * @param {Object|null} config {design, defaults, pictureurl, pictureallowed, name, seed}; null: read from the page
@@ -1266,11 +1308,6 @@ export const init = async(config = null) => {
     const savebutton = root.querySelector('[data-action="save"]');
     const removeform = root.querySelector('[data-region="removeform"]');
     const nodesign = root.querySelector('[data-region="nodesign"]');
-    const canvas = root.querySelector('[data-region="canvas"]');
-    const fallback = root.querySelector('[data-region="fallback"]');
-    const previewhelp = root.querySelector('[data-region="previewhelp"]');
-    const camerabutton = root.querySelector('[data-action="camera"]');
-    const zoombutton = root.querySelector('[data-action="zoom"]');
 
     const values = await getStrings(STRINGS.map((key) => ({key, component: 'local_vravatar'})));
     const str = {};
@@ -1290,33 +1327,7 @@ export const init = async(config = null) => {
         headerbuttons.style.setProperty('display', 'none', 'important');
     }
 
-    let preview = null;
-    let setZoom = null;
-    if (hasWebgl()) {
-        canvas.hidden = false;
-        preview = createPreview(canvas, readForm(form, config.defaults), readAssets(form), config);
-        if (preview) {
-            fallback.hidden = true;
-            previewhelp.hidden = false;
-            setZoom = setupZoom(zoombutton, preview);
-            setupCamera(camerabutton, preview, status, str);
-            setupMoveMenu(root, preview, () => (setZoom ? setZoom.whole() : null));
-            ['walk', 'wave', 'move'].forEach((what) => {
-                const button = root.querySelector('[data-action="demo' + what + '"]');
-                if (button) {
-                    button.hidden = false;
-                    button.addEventListener('click', () => {
-                        if (setZoom) {
-                            setZoom.whole();
-                        }
-                        preview.demo(what);
-                    });
-                }
-            });
-        } else {
-            canvas.hidden = true;
-        }
-    }
+    const {preview, setZoom} = startPreview(root, form, config, status, str);
     const tilepainter = hasWebgl() ? createTiles(config) : null;
     if (preview && tilepainter) {
         preview.onMove((ms) => tilepainter.pause(ms + 300));

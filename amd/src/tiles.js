@@ -226,14 +226,13 @@ export const createTiles = (config) => {
         return flat.toDataURL('image/png');
     };
 
-    const draw = (design, framing, size = SIZE) => {
-        if (framing === 'tattoo') {
-            return drawTattoo(design, design.tattooshown, size);
-        }
-        if (size !== drawsize) {
-            renderer.setSize(size, size, false);
-            drawsize = size;
-        }
+    /**
+     * Put the design on the one avatar the tiles share, standing, with the name tag and the ring hidden.
+     *
+     * @param {Object} design The design.
+     * @param {string} framing The tile's framing ("whole" shows the hands by the hips).
+     */
+    const dress = (design, framing) => {
         if (!avatar) {
             avatar = AvatarModel.createAvatar(THREE, design, {name: '', pictureurl: '', seed: config.seed, assets: {}});
             scene.add(avatar.group);
@@ -255,8 +254,16 @@ export const createTiles = (config) => {
         if (ring) {
             ring.visible = false;
         }
-        avatar.group.updateMatrixWorld(true);
-        const head = avatar.group.getObjectByName('head');
+    };
+
+    /**
+     * Draw a wrist, an ankle or an ear close up, if the tile is one.
+     *
+     * @param {string} framing The tile's framing.
+     * @param {Object|null} head The avatar's head.
+     * @returns {string|null} The picture's data URL, or null for any other framing.
+     */
+    const closeUp = (framing, head) => {
         // A wrist or an ankle close up: around that joint.
         const joint = {wristleft: 'leftcuff', wristright: 'rightcuff', ankleleft: 'leftankle', ankleright: 'rightankle'}[framing];
         if (joint) {
@@ -278,6 +285,24 @@ export const createTiles = (config) => {
             camera.lookAt(at.x + side * 0.08, at.y - 0.02, at.z);
             renderer.render(scene, camera);
             return canvas.toDataURL('image/png');
+        }
+        return null;
+    };
+
+    const draw = (design, framing, size = SIZE) => {
+        if (framing === 'tattoo') {
+            return drawTattoo(design, design.tattooshown, size);
+        }
+        if (size !== drawsize) {
+            renderer.setSize(size, size, false);
+            drawsize = size;
+        }
+        dress(design, framing);
+        avatar.group.updateMatrixWorld(true);
+        const head = avatar.group.getObjectByName('head');
+        const near = closeUp(framing, head);
+        if (near) {
+            return near;
         }
         const closeup = framing !== 'whole' && head && head.visible;
         const box = closeup ? visibleBox(head) : visibleBox(avatar.group);
