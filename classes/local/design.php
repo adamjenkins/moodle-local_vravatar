@@ -749,7 +749,7 @@ final class design {
             'outfit' => array_merge(['none'], self::wardrobe_ids(), costumes::outfit_ids()),
             'hands' => self::HANDSTYLES,
             'handcolor' => self::handcolours(),
-            // "drawn" (the default) paints the face on the skin; "plate" shows it on a screen of pale glass.
+            // The default "drawn" paints the face on the skin; "plate" shows it on a coloured display screen.
             'face' => ['plate', 'drawn'],
         ];
         foreach (self::MODULE_KEYS as $key => $groups) {

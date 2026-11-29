@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_vravatar';
-$plugin->version = 2026112900;
-$plugin->release = '0.2.1';
+$plugin->version = 2026112901;
+$plugin->release = '0.2.2';
 $plugin->maturity = MATURITY_ALPHA;
 // Moodle 5.2.0 (the v5.2.0 tag's public/version.php: 2026042000.00).
 $plugin->requires = 2026042000;
@@ -34,5 +34,6 @@ $plugin->supported = [502, 503];
 // The avatar_appearance hook and the shared avatar builder arrived in mod_vrroom 2026101000, the
 // costume assets in 2026101001; the hand styles, face styles and upper body the designer previews
 // in mod_vrroom 0.2.0 (2026112700); the avatar modules under their -lazy names (left out of the JavaScript
-// every page loads) in mod_vrroom 0.2.1 and its built-in runtime 0.2.1 (both 2026112901).
-$plugin->dependencies = ['mod_vrroom' => 2026112901, 'vrroomruntime_builtin' => 2026112901];
+// every page loads) in mod_vrroom 0.2.1 and its built-in runtime 0.2.1 (both 2026112901); the screen face as a
+// coloured device screen, never the first dark one (owner, 2026-11-29), in mod_vrroom 0.2.3 (2026112904).
+$plugin->dependencies = ['mod_vrroom' => 2026112904, 'vrroomruntime_builtin' => 2026112904];

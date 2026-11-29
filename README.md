@@ -12,7 +12,7 @@ there is nothing to moderate:
 |---|---|
 | Head | 12 shapes: round · rounded square · oval · heart-shaped, long · wide · soft, and five jaw lines (angular, rectangle, diamond, pear, chiselled) |
 | Skin tone | same as body colour (the standard look) · porcelain · fair · light · medium · tan · brown · dark · deep |
-| Face style | a face screen on the head, or the face drawn on the skin |
+| Face style | the face drawn on the skin (the default), or a screen face: a coloured display screen in front of the face |
 | Eyes | 21 shapes (cartoon, classic, open, lids and folds, tilted), 17 eye colours (two different ones too), 5 spacings |
 | Eyebrows | 20 shapes, in the hair colour or any of the hair colours |
 | Nose, mouth, ears | 15 noses, 16 mouths (smiles, calm, lips, braces, fun), ears on or off in 9 shapes |
