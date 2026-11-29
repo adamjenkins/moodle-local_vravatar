@@ -3,7 +3,7 @@
 All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.2.1] - 2026-11-29
 
 ### Added
 
@@ -71,10 +71,30 @@ All notable changes to this plugin are documented here. The format follows
 - The designer page passed its settings through `js_call_amd()` (over 1024 characters, a
   debugging warning on sites with developer debugging); they are now in a data attribute.
 
+### Changed (loading)
+
+- `amd/src/designer.js` and `amd/src/tiles.js` import `vrroomruntime_builtin/three-lazy` and the
+  avatar modules by their `-lazy` names (`live/avatarmodel-lazy`, `live/avatartattoo-lazy`,
+  `live/avatarwardrobe-lazy`), which core leaves out of `core/first.js`
+  (`lib/classes/requirejs.php`); the comments in `classes/local/design.php` and
+  `classes/output/designer.php` that point to them follow.
+- The designer's start-up and the tile drawing are split into smaller functions
+  (`startPreview()`, `dress()`, `closeUp()`), for CI's lint at `--max-warnings 0`.
+
 ### Dependencies
 
-- Needs the matching mod_vrroom (after 0.2.0) with those modules and `RETIRED_OUTFITS`;
-  `version.php` and `composer.json` still name 0.2.0 and are raised with the release.
+- Requires mod_vrroom 2026112901 (0.2.1), which has the `-lazy` modules, the avatar parts above and
+  `RETIRED_OUTFITS` (`version.php` `dependencies`); `composer.json` requires
+  `adamjenkins/moodle-mod_vrroom` `^0.2.1`.
+
+### Known gaps
+
+- Not yet tried in a headset; the dances and the raised hand were judged only on screen.
+- The cultural tattoo set (off by default), including the Māori-style face and chin designs, and the
+  traditional dress await review by people from those cultures.
+- VR room's See yourself can show the own avatar standing in the seat the first time it is turned on
+  after sitting (fixed in the next VR room release); a seated avatar with its legs folded upward was
+  seen once on 2026-11-29 and not reproduced.
 
 ## [0.2.0] - 2026-11-27
 

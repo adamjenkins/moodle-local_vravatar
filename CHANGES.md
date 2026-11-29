@@ -1,10 +1,10 @@
 # Changes
 
-## Unreleased
+## 0.2.1 (2026-11-29) — ALPHA
 
-Needs the matching VR room (the release after 0.2.0), whose avatar builder draws the new faces,
-hair, hats, glasses, costumes and legs. The version numbers that state this (`version.php`,
-`composer.json`) are raised when this is released.
+Needs VR room 0.2.1 or later (version 2026112901): its avatar builder draws the new faces, hair, hats,
+glasses, costumes and legs, and its avatar code now has new module names (`…-lazy`) that this
+release asks for. Update both plugins together (see "Updating" below).
 
 - **Faces that look like you:** 12 head shapes, 21 eyes with 17 eye colours (two different ones
   too) and 5 spacings, 20 eyebrows in any hair colour, 15 noses, 16 mouths, 15 lip colours, ear
@@ -62,26 +62,35 @@ hair, hats, glasses, costumes and legs. The version numbers that state this (`ve
   the Mini characters summer clothes, the police uniform, the suit, the office outfit, the skirt,
   the tracksuit or the explorer, the aliens the astronaut, and the plants and robots the plain
   clothes in your own colours.
+- **Lighter pages:** the designer asks for VR room's 3D library and avatar code by their new
+  names, which Moodle leaves out of the JavaScript every page loads; they now load only on the
+  pages that use them.
 
-## 0.2.0 (2026-11-27) — ALPHA
+### Updating
 
-Needs VR room 0.2.0 (version 2026112700), which draws the new hands and faces in live rooms.
+Install VR room 0.2.1 and this release together, then run the site upgrade. Moodle will not
+upgrade this plugin on a site whose VR room is older than 0.2.1: the upgrade page lists the
+missing dependency until VR room is updated. A site that updates VR room alone keeps the older
+"My VR avatar" page, which asks for the avatar code by its old names: VR room 0.2.1 no longer has
+them, so that page's JavaScript does not load and it shows its plain form without the preview
+(choices can still be saved) until this plugin is updated too. Saved avatars are kept either way.
+After upgrading, reload any page with a VR room or the avatar designer that was open during the
+upgrade, so it loads the new code.
 
-- **A more visual "My VR avatar" page.** The choices are on tabs with icons (Looks, Face, Hair,
-  Body, Costume, Hands, Extras). Every part is a picture of the user's own avatar wearing it, and
-  colours and skin tones are rows of named round swatches. Costumes can be shown one category at a
-  time.
-- **Easy start.** Six ready-made looks and a *Surprise me* button give a starting point to change
-  from. On a first visit short tips over the preview name the next step (pick a look, change a
-  part, save); the *?* button shows them again.
-- **Undo and Redo**, and a **Save bar** that stays at the bottom of the window and says when there
-  are unsaved changes. Leaving the page with unsaved changes asks first.
-- **Hands:** a hand style (round, mittens, cartoon, gloves, robot, paws) and a hand colour.
-- **Face style:** a face screen on the head, as before, or the face drawn on the skin.
-- **A friendlier standard look** for people who have not designed an avatar: a drawn face, short
-  hair, and a skin tone and body colour that always stay the same for that person.
-- **The preview** frames what is being chosen (the head, the raised hands, or the whole figure with
-  its name tag) and moves gently, unless the browser asks for reduced motion. On a phone the preview
-  and the tabs stay at the top of the screen while choosing.
-- Avatars saved with 0.1.x keep their look: the new choices default to what those avatars had.
-- Uninstalling the plugin now also removes the avatars users saved.
+### Known gaps
+
+- Nothing in this release has been tried in a headset yet; this release is for that testing.
+- The dances and the raised hand were judged only on screen, never seen from inside a headset.
+- The Māori-style face and chin designs (kirituhi) and the other traditional cultural tattoos
+  are in the cultural set, which is off by default, and are waiting for review by people from
+  those cultures, starting with a Māori reviewer.
+- The traditional dress (yukata, hanbok, sari, qipao, kurta, dashiki, kilt) is drawn from general
+  knowledge and has not been reviewed by people who wear it.
+- The Charleston's arms, the zombie walk's second hand and the chicken dance's small beak
+  pinches are the moves we are least sure of.
+- In VR room's "See yourself", the first time it is turned on after sitting down, your avatar can
+  stand with its legs sunk into the seat; turning "See yourself" off and on again seats it. The fix
+  is in the next VR room release.
+- A seated avatar was once seen with its legs folded upward in "See yourself" (2026-11-29, on a test
+  site, during a test build); it has not been reproduced since. If you see it, note the room, the
+  seat and what you did just before.
