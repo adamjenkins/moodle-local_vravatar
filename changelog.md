@@ -11,7 +11,7 @@ All notable changes to this plugin are documented here. The format follows
   an unknown value, or one that falls back to the defaults is drawn on the skin; only a design that
   chose `plate` keeps the screen face (owner, 2026-11-29: the first screen face read as blackface).
   `design::standard()` was already drawn.
-- Needs mod_vrroom and vrroomruntime_builtin 2026112904 (0.2.3), whose avatar builder draws `plate`
+- Needs mod_vrroom and vrroomruntime_builtin 2026112905 (0.2.3), whose avatar builder draws `plate`
   as a coloured device screen with no nose or facial hair on it, and defaults `face` to `drawn`.
 - Listing screenshots: the designer and costumes taken again with the drawn face; the live-room
   shot (the old screen face) removed.

@@ -2,7 +2,7 @@
 
 ## 0.2.2 (2026-11-29) — ALPHA
 
-Needs VR room 0.2.3 or later (version 2026112904). Update both plugins together.
+Needs VR room 0.2.3 or later (version 2026112905). Update both plugins together.
 
 - **The face is drawn on the skin unless you chose the screen face.** A saved avatar that never
   chose a face style (avatars saved before face styles existed, or a saved design that cannot be
