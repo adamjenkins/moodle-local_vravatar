@@ -10,10 +10,10 @@ description: |
   the site.
 
   The avatar is put together from ready-made parts (head, face, skin tone,
-  hair, beard, body, colours, glasses, hats and 44 costumes), with a turning
-  3D preview. Nothing is uploaded and there is no free text, so there is
-  nothing to moderate. The user's profile picture can show as a badge on the
-  face.
+  hair, beard, body, colours, glasses, hats, 50 outfits and 4 screen
+  devices), with a turning 3D preview. Nothing is uploaded and there is no
+  free text, so there is nothing to moderate. The user's profile picture
+  can show as a badge on the face.
 
   Requires VR room (mod_vrroom). Moodle 5.2 and 5.3. ALPHA.
 labels:

@@ -100,6 +100,7 @@ class save_design extends external_api {
      */
     public static function design_structure(): external_single_structure {
         return new external_single_structure([
+            // PARAM_RAW: design::clean() refuses any value but design::SCHEMA exactly, so nothing else gets through.
             'schema' => new external_value(PARAM_RAW, 'Schema name, vrroom-avatar/1'),
             'body' => new external_value(PARAM_ALPHA, 'Body shape'),
             'head' => new external_value(PARAM_ALPHA, 'Head shape'),
