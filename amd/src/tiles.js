@@ -32,9 +32,9 @@
  */
 
 import * as THREE from 'vrroomruntime_builtin/three-lazy';
-import * as AvatarModel from 'vrroomruntime_builtin/live/avatarmodel';
-import * as Wardrobe from 'vrroomruntime_builtin/live/avatarwardrobe';
-import * as Tattoo from 'vrroomruntime_builtin/live/avatartattoo';
+import * as AvatarModel from 'vrroomruntime_builtin/live/avatarmodel-lazy';
+import * as Wardrobe from 'vrroomruntime_builtin/live/avatarwardrobe-lazy';
+import * as Tattoo from 'vrroomruntime_builtin/live/avatartattoo-lazy';
 import Log from 'core/log';
 
 /** Size of a picture (px, before the device pixel ratio). */

@@ -19,7 +19,7 @@
  * there are unsaved changes, saving through the local_vravatar_save_design web service, Reset to
  * default and a local camera preview.
  *
- * The preview is drawn by VR room's own avatar builder (vrroomruntime_builtin/live/avatarmodel), the
+ * The preview is drawn by VR room's own avatar builder (vrroomruntime_builtin/live/avatarmodel-lazy), the
  * same module that draws the avatars in live rooms, so what a user designs is what others see. The
  * camera preview stays in this browser: nothing is sent anywhere. A costume (or a hat that is a
  * costume model) is a glTF model of this plugin: its address is on the radio button
@@ -31,7 +31,7 @@
  */
 
 import * as THREE from 'vrroomruntime_builtin/three-lazy';
-import * as AvatarModel from 'vrroomruntime_builtin/live/avatarmodel';
+import * as AvatarModel from 'vrroomruntime_builtin/live/avatarmodel-lazy';
 import Ajax from 'core/ajax';
 import Log from 'core/log';
 import Notification from 'core/notification';
@@ -41,7 +41,7 @@ import {createTiles} from 'local_vravatar/tiles';
 import {setupTabs, setupCostumeFilter, setupParts} from 'local_vravatar/tabs';
 import {buildHand} from 'local_vravatar/handmodels';
 import {setupCoach} from 'local_vravatar/coach';
-import * as Tattoo from 'vrroomruntime_builtin/live/avatartattoo';
+import * as Tattoo from 'vrroomruntime_builtin/live/avatartattoo-lazy';
 
 /** Speed of the idle sway (radians per second at its middle, halved). */
 const SPIN_SPEED = 0.25;
@@ -305,7 +305,7 @@ const wrapAngle = (angle) => {
  * The 3D preview: the avatar on a turntable, facing the viewer at first and after every change,
  * shown as a head-and-shoulders close-up or whole. Drag or the arrow keys turn it.
  *
- * The avatar looks along -Z (see vrroomruntime_builtin/live/avatarmodel), so the camera stands on
+ * The avatar looks along -Z (see vrroomruntime_builtin/live/avatarmodel-lazy), so the camera stands on
  * -Z looking back at it: with the turntable at 0 the face is towards the viewer.
  *
  * @param {HTMLCanvasElement} canvas The canvas.

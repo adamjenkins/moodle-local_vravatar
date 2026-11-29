@@ -60,7 +60,7 @@ final class design {
 
     /**
      * Swatch colours for the designer form, by name. Only a visual cue next to the colour's name:
-     * the 3D colours are chosen by vrroomruntime_builtin/live/avatarmodel, and the designer page
+     * the 3D colours are chosen by vrroomruntime_builtin/live/avatarmodel-lazy, and the designer page
      * repaints the swatches from it when that module lists them.
      *
      * @var string[]
@@ -124,7 +124,7 @@ final class design {
 
     /**
      * Hand styles retired for better ones (2026-11-28): the round and the mitten hands are drawn as
-     * natural hands, as vrroomruntime_builtin/live/avatarhands HAND_FALLBACK.
+     * natural hands, as vrroomruntime_builtin/live/avatarhands-lazy HAND_FALLBACK.
      *
      * @var string[]
      */
@@ -143,20 +143,20 @@ final class design {
     /**
      * The keys drawn by the avatar builder's face, hair and headwear modules, and the head shapes: key => group =>
      * values, in the designer's order (the groups head the designer's tiles). Mirrors APPEARANCE of
-     * vrroomruntime_builtin/live/avatarface, avatarhair and avatarheadwear and HEAD_GROUPS of avatarhead (VR room),
+     * vrroomruntime_builtin/live/avatarface-lazy, avatarhair and avatarheadwear and HEAD_GROUPS of avatarhead (VR room),
      * whose lists keep every value of the first versions. Printed by the wardrobe tools' print-choices.mjs (dev-docs);
      * print it again when a module's lists change.
      *
      * @var array
      */
     public const MODULE_KEYS = [
-        // Mirrors vrroomruntime_builtin/live/avatarhead.
+        // Mirrors vrroomruntime_builtin/live/avatarhead-lazy.
         'head' => [
             'classic' => ['round', 'square', 'oval', 'heart'],
             'proportion' => ['long', 'wide', 'soft'],
             'jaw' => ['angular', 'rectangle', 'diamond', 'pear', 'chiselled'],
         ],
-        // Mirrors vrroomruntime_builtin/live/avatarface.
+        // Mirrors vrroomruntime_builtin/live/avatarface-lazy.
         'eyes' => [
             'cartoon' => ['dots', 'beads'],
             'classic' => ['round', 'almond', 'sleepy'],
@@ -233,7 +233,7 @@ final class design {
         'facelayout' => [
             'layout' => ['balanced', 'higheyes', 'loweyes', 'longnose', 'compact'],
         ],
-        // Mirrors vrroomruntime_builtin/live/avatarhair.
+        // Mirrors vrroomruntime_builtin/live/avatarhair-lazy.
         'hair' => [
             'none' => ['none'],
             'cropped' => ['buzz', 'crew', 'fade', 'curltop', 'mohawk'],
@@ -260,7 +260,7 @@ final class design {
         'hairgrey' => [
             'grey' => ['none', 'temples', 'salt'],
         ],
-        // Mirrors vrroomruntime_builtin/live/avatarheadwear.
+        // Mirrors vrroomruntime_builtin/live/avatarheadwear-lazy.
         'hat' => [
             'none' => ['none'],
             'everyday' => ['cap', 'beanie', 'sunhat', 'bucket', 'flatcap', 'beret', 'bandana', 'headphones'],
@@ -283,7 +283,7 @@ final class design {
             'metal' => ['gold', 'silver', 'gunmetal'],
             'colour' => ['red', 'blue', 'green', 'pink', 'purple'],
         ],
-        // Mirrors vrroomruntime_builtin/live/avataraccessory.
+        // Mirrors vrroomruntime_builtin/live/avataraccessory-lazy.
         'neckwear' => [
             'none' => ['none'],
             'ties' => ['bowtie', 'necktie', 'bolo'],
@@ -335,7 +335,7 @@ final class design {
             'colours' => ['red', 'orange', 'yellow', 'green', 'teal', 'cyan', 'blue', 'indigo', 'purple', 'pink',
                 'brown', 'grey', 'black', 'white'],
         ],
-        // Mirrors vrroomruntime_builtin/live/avatartattoo.
+        // Mirrors vrroomruntime_builtin/live/avatartattoo-lazy.
         'tattoo1' => [
             'none' => ['none'],
             'generic' => ['anchor', 'rose', 'star', 'bolt', 'swallow', 'waveband', 'compass', 'heart', 'dragon', 'paw',
@@ -490,7 +490,7 @@ final class design {
     ];
 
     /**
-     * Swatch colours of the eye colours (mirrors EYE_COLOURS of vrroomruntime_builtin/live/avatarface). "classic" (a
+     * Swatch colours of the eye colours (mirrors EYE_COLOURS of vrroomruntime_builtin/live/avatarface-lazy). "classic" (a
      * plain dark pupil) and "odd" (two colours) are painted by the designer.
      *
      * @var string[]
@@ -514,7 +514,7 @@ final class design {
     ];
 
     /**
-     * Swatch colours of the lip colours (mirrors LIP_COLOURS of vrroomruntime_builtin/live/avatarface). "none" and
+     * Swatch colours of the lip colours (mirrors LIP_COLOURS of vrroomruntime_builtin/live/avatarface-lazy). "none" and
      * "gloss" follow the skin.
      *
      * @var string[]
@@ -536,7 +536,7 @@ final class design {
     ];
 
     /**
-     * Swatch colours of the eyewear frames (mirrors FRAME_COLOURS of vrroomruntime_builtin/live/avatarheadwear).
+     * Swatch colours of the eyewear frames (mirrors FRAME_COLOURS of vrroomruntime_builtin/live/avatarheadwear-lazy).
      *
      * @var string[]
      */
@@ -559,7 +559,7 @@ final class design {
 
     /**
      * The costumes made in code by the avatar builder (no model file, so no asset): group => ids, in
-     * the designer's order. Mirrors COSTUMES and GROUPS of vrroomruntime_builtin/live/avatarwardrobe
+     * the designer's order. Mirrors COSTUMES and GROUPS of vrroomruntime_builtin/live/avatarwardrobe-lazy
      * (VR room). Printed by the wardrobe tools' print-choices.mjs (dev-docs); print it again when the
      * module's list changes.
      *
@@ -586,7 +586,7 @@ final class design {
     public const HENNA_TATTOOS = ['mehndiarm', 'mehndileg'];
 
     /**
-     * The tattoo designs of each set (vrroomruntime_builtin/live/avatartattoo TATTOO_SETS): "generic"
+     * The tattoo designs of each set (vrroomruntime_builtin/live/avatartattoo-lazy TATTOO_SETS): "generic"
      * is allowed by the setting allowtattoos, "cultural" (traditional cultural designs) by
      * allowculturaltattoos as well.
      *
@@ -687,7 +687,7 @@ final class design {
      * suits, the Mini characters, the plants, aliens and robots) the costume made in code nearest to
      * each, or the plain clothes ("none"); the Blocky characters (blocky-a to blocky-r,
      * RETIRED_OUTFIT_PATTERN) the plain clothes in the user's own colours. Mirrors RETIRED_OUTFITS
-     * and cleanAppearance() of vrroomruntime_builtin/live/avatarmodel (VR room), so the designer, the
+     * and cleanAppearance() of vrroomruntime_builtin/live/avatarmodel-lazy (VR room), so the designer, the
      * live rooms and the characters of a room read old designs alike.
      *
      * @var string[]

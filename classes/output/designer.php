@@ -494,10 +494,10 @@ class designer implements renderable, templatable {
         'fabric' => ['accent' => 'accent'],
     ];
 
-    /** @var string[] Metal colours (vrroomruntime_builtin/live/avataraccessory METALS). */
+    /** @var string[] Metal colours (vrroomruntime_builtin/live/avataraccessory-lazy METALS). */
     private const METALSWATCHES = ['gold' => '#e8bd52', 'silver' => '#d9dde2', 'rosegold' => '#e8a88e', 'black' => '#3a3b40'];
 
-    /** @var string[] Tattoo ink colours (vrroomruntime_builtin/live/avatartattoo INKS). */
+    /** @var string[] Tattoo ink colours (vrroomruntime_builtin/live/avatartattoo-lazy INKS). */
     private const INKSWATCHES = ['black' => '#23252b', 'navy' => '#1f3466', 'green' => '#1f5a3c', 'red' => '#a3262e',
         'purple' => '#56307c', 'henna' => '#6b2a0e'];
 
