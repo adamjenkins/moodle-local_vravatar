@@ -749,7 +749,7 @@ final class design {
             'outfit' => array_merge(['none'], self::wardrobe_ids(), costumes::outfit_ids()),
             'hands' => self::HANDSTYLES,
             'handcolor' => self::handcolours(),
-            // The value "plate" is the first version's face screen; "drawn" paints the face on the skin.
+            // "drawn" (the default) paints the face on the skin; "plate" shows it on a screen of pale glass.
             'face' => ['plate', 'drawn'],
         ];
         foreach (self::MODULE_KEYS as $key => $groups) {
@@ -874,7 +874,9 @@ final class design {
             'outfit' => 'none',
             'hands' => 'natural',
             'handcolor' => 'skin',
-            'face' => 'plate',
+            // A design that does not say which face it has gets the face drawn on the skin (owner,
+            // 2026-11-29); only a design that chose the screen face keeps it.
+            'face' => 'drawn',
         ], self::MODULE_DEFAULTS, [
             // On by default (owner, 2026-10-10); the site setting allowpicture can turn it off.
             'picture' => true,

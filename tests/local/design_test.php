@@ -161,7 +161,7 @@ final class design_test extends \advanced_testcase {
             'outfit' => 'none',
             'hands' => 'natural',
             'handcolor' => 'skin',
-            'face' => 'plate',
+            'face' => 'drawn',
         ] + self::MODULE_DEFAULTS + [
             'picture' => true,
         ];
@@ -313,8 +313,8 @@ final class design_test extends \advanced_testcase {
         // Hands as before hand styles existed: since the round hands were retired (2026-11-28), natural ones.
         $this->assertSame('natural', $clean['hands']);
         $this->assertSame('skin', $clean['handcolor']);
-        // The face screen, as before face styles existed.
-        $this->assertSame('plate', $clean['face']);
+        // No face style saved: the face drawn on the skin (owner, 2026-11-29), not the screen.
+        $this->assertSame('drawn', $clean['face']);
         // The keys the avatar builder's modules added have today's look; the glasses are the first ones.
         foreach (self::MODULE_DEFAULTS as $key => $value) {
             if ($key !== 'eyewear') {
@@ -761,7 +761,7 @@ final class design_test extends \advanced_testcase {
 
     /**
      * The standard look: drawn face, a real skin tone and a bright body colour that are always the same
-     * for a user, a white accent, no picture; and a saved design without the newer keys still reads as the screen face.
+     * for a user, a white accent, no picture; and a saved design without the newer keys gets the drawn face.
      */
     public function test_standard(): void {
         $a = design::standard(17);
@@ -790,6 +790,30 @@ final class design_test extends \advanced_testcase {
             $colours[] = design::standard($id)['color'];
         }
         $this->assertCount(10, array_unique($colours));
-        $this->assertSame('plate', design::clean(['color' => 'red'])['face']);
+        $this->assertSame('drawn', design::clean(['color' => 'red'])['face']);
+    }
+
+    /**
+     * The face style: a design that does not say which face it has (no key, an unknown value, a broken or
+     * oversized document) gets the face drawn on the skin; only one that chose the screen face keeps it.
+     */
+    public function test_face_defaults_to_drawn(): void {
+        $this->assertSame('drawn', design::defaults()['face']);
+        $this->assertSame('drawn', design::clean([])['face']);
+        $this->assertSame('drawn', design::clean(['schema' => 'vrroom-avatar/1', 'skin' => 'brown', 'hair' => 'afro'])['face']);
+        $this->assertSame('drawn', design::clean(json_encode(['skin' => 'deep', 'eyes' => 'round']))['face']);
+        $this->assertSame('drawn', design::clean(['face' => 'screen'])['face']);
+        $this->assertSame('drawn', design::clean(['face' => ''])['face']);
+        $this->assertSame('drawn', design::clean('not json')['face']);
+        $this->assertSame('plate', design::clean(['face' => 'plate'])['face']);
+        $this->assertSame('drawn', design::clean(['face' => 'drawn'])['face']);
+        // A saved preference without the key reads back drawn.
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        set_user_preference(design::PREFERENCE, json_encode(['schema' => 'vrroom-avatar/1', 'skin' => 'brown']), $user);
+        $this->assertSame('drawn', design::load((int)$user->id)['face']);
+        $this->assertSame('drawn', design::load_many([(int)$user->id])[(int)$user->id]['face']);
+        // Someone with no saved design gets the standard look, drawn.
+        $this->assertSame('drawn', design::standard(5)['face']);
     }
 }

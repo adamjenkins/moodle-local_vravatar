@@ -146,6 +146,8 @@ Feature: Users design their own VR avatar
     And I should see "Extras" in the "[role='tablist']" "css_element"
     And I click on "Face" "button" in the "[role='tablist']" "css_element"
     # The standard look has a real skin tone and round eyes drawn on the skin.
+    And the field "Drawn face" matches value "1"
+    And the field "Screen face" matches value ""
     And the field "Same as body colour" matches value ""
     And the field "Round" in the "Eyes" "fieldset" matches value "1"
     And the field "No facial hair" matches value "1"
