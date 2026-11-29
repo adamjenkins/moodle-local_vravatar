@@ -31,7 +31,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import * as THREE from 'vrroomruntime_builtin/three';
+import * as THREE from 'vrroomruntime_builtin/three-lazy';
 import * as AvatarModel from 'vrroomruntime_builtin/live/avatarmodel';
 import * as Wardrobe from 'vrroomruntime_builtin/live/avatarwardrobe';
 import * as Tattoo from 'vrroomruntime_builtin/live/avatartattoo';
