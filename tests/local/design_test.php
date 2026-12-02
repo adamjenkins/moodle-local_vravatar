@@ -73,22 +73,6 @@ final class design_test extends \advanced_testcase {
         'ankleright' => 'bells',
         'metal' => 'silver',
         'fabric' => 'teal',
-        'tattoo1' => 'anchor',
-        'tattoo1at' => 'forearmleft',
-        'tattoo1size' => 'large',
-        'tattoo1ink' => 'navy',
-        'tattoo2' => 'rose',
-        'tattoo2at' => 'calfright',
-        'tattoo2size' => 'small',
-        'tattoo2ink' => 'red',
-        'tattoo3' => 'none',
-        'tattoo3at' => 'forearmright',
-        'tattoo3size' => 'medium',
-        'tattoo3ink' => 'black',
-        'tattoo4' => 'none',
-        'tattoo4at' => 'forearmright',
-        'tattoo4size' => 'medium',
-        'tattoo4ink' => 'black',
         'picture' => true,
     ];
 
@@ -120,22 +104,6 @@ final class design_test extends \advanced_testcase {
         'ankleright' => 'none',
         'metal' => 'gold',
         'fabric' => 'accent',
-        'tattoo1' => 'none',
-        'tattoo1at' => 'forearmright',
-        'tattoo1size' => 'medium',
-        'tattoo1ink' => 'black',
-        'tattoo2' => 'none',
-        'tattoo2at' => 'forearmright',
-        'tattoo2size' => 'medium',
-        'tattoo2ink' => 'black',
-        'tattoo3' => 'none',
-        'tattoo3at' => 'forearmright',
-        'tattoo3size' => 'medium',
-        'tattoo3ink' => 'black',
-        'tattoo4' => 'none',
-        'tattoo4at' => 'forearmright',
-        'tattoo4size' => 'medium',
-        'tattoo4ink' => 'black',
     ];
 
     /**
@@ -186,10 +154,6 @@ final class design_test extends \advanced_testcase {
      */
     public function test_every_choice_accepted(): void {
         foreach (design::choices() as $key => $values) {
-            if (preg_match('/^tattoo[1-4]/', $key)) {
-                // A tattoo slot's keys hold together: test_tattoos_cleaned.
-                continue;
-            }
             foreach ($values as $value) {
                 $this->assertSame($value, design::clean([$key => $value])[$key], "{$key}={$value}");
             }
@@ -263,8 +227,6 @@ final class design_test extends \advanced_testcase {
             $grouped = array_merge(...array_values($groups));
             $this->assertSame(array_unique($grouped), $grouped, $key);
             $offered = $key === 'hat' ? array_diff($grouped, array_keys(design::RETIRED_HATS)) : $grouped;
-            // The traditional cultural tattoos are not offered by default (allowculturaltattoos).
-            $offered = array_diff($offered, design::refused_tattoos());
             $this->assertSame([], array_values(array_diff($offered, $choices[$key])), $key);
             foreach ($grouped as $value) {
                 // The services return every name as PARAM_ALPHA.
@@ -408,54 +370,41 @@ final class design_test extends \advanced_testcase {
     }
 
     /**
-     * Tattoos as the avatar builder cleans them: a placement the design does not allow, a place
-     * already taken (a full-face design covers the cheeks and chin) or an unknown design empties the
-     * slot; henna designs are in henna; the settings refuse the sets they turn off.
+     * The pounamu and bone pendants are jewellery worn at the neck, kept as saved.
      */
-    public function test_tattoos_cleaned(): void {
-        $this->resetAfterTest();
-        $clean = design::clean(['tattoo1' => 'anchor', 'tattoo1at' => 'forearmleft', 'tattoo1ink' => 'navy',
-            'tattoo2' => 'anchor', 'tattoo2at' => 'cheekleft', 'tattoo3' => 'rose', 'tattoo3at' => 'forearmleft',
-            'tattoo4' => 'sun', 'tattoo4at' => 'calfright', 'tattoo4size' => 'large']);
-        $this->assertSame(['anchor', 'forearmleft', 'navy'], [$clean['tattoo1'], $clean['tattoo1at'], $clean['tattoo1ink']]);
-        // The anchor may not go on a cheek; the left forearm is taken.
-        $this->assertSame(
-            ['none', 'forearmright', 'medium', 'black'],
-            [$clean['tattoo2'], $clean['tattoo2at'], $clean['tattoo2size'], $clean['tattoo2ink']]
-        );
-        $this->assertSame('none', $clean['tattoo3']);
-        $this->assertSame(['sun', 'calfright', 'large'], [$clean['tattoo4'], $clean['tattoo4at'], $clean['tattoo4size']]);
-
-        // Cultural designs: off by default, so dropped (a saved one draws without it).
-        $cultural = ['tattoo1' => 'maoriface', 'tattoo1at' => 'fullface', 'tattoo2' => 'amazighcheek',
-            'tattoo2at' => 'cheekleft', 'tattoo3' => 'mehndiarm', 'tattoo3at' => 'forearmleft', 'tattoo3ink' => 'red'];
-        $this->assertSame('none', design::clean($cultural)['tattoo1']);
-        $this->assertNotContains('maoriface', design::choices()['tattoo1']);
-        set_config('allowculturaltattoos', 1, 'local_vravatar');
-        $clean = design::clean($cultural);
-        $this->assertSame('maoriface', $clean['tattoo1']);
-        // The whole face covers the cheeks; henna is always henna.
-        $this->assertSame('none', $clean['tattoo2']);
-        $this->assertSame(['mehndiarm', 'henna'], [$clean['tattoo3'], $clean['tattoo3ink']]);
-        // Tattoos off: none at all, whatever the cultural setting.
-        set_config('allowtattoos', 0, 'local_vravatar');
-        $this->assertSame('none', design::clean(['tattoo1' => 'anchor', 'tattoo1at' => 'forearmleft'])['tattoo1']);
-        $this->assertSame(['none'], design::choices()['tattoo2']);
+    public function test_pendants(): void {
+        $this->assertContains('pounamu', design::MODULE_KEYS['neckwear']['jewellery']);
+        $this->assertContains('bone', design::MODULE_KEYS['neckwear']['jewellery']);
+        foreach (['pounamu', 'bone'] as $pendant) {
+            $this->assertSame($pendant, design::clean(['neckwear' => $pendant])['neckwear']);
+        }
     }
 
     /**
-     * The tattoo lists agree with each other: every design in exactly one set, with its places.
+     * Tattoos are gone (0.2.4): a design saved with tattoos loads without them and without an error,
+     * no key of the document names them, and the old settings change nothing.
      */
-    public function test_tattoo_lists(): void {
-        $all = array_merge(...array_values(design::TATTOO_SETS));
-        $this->assertSame(count($all), count(array_unique($all)));
-        $this->assertEqualsCanonicalizing($all, array_keys(design::TATTOO_PLACES));
-        $offered = array_diff(design::choices()['tattoo1'], ['none']);
-        $this->assertEmpty(array_diff($offered, $all));
-        $places = array_merge(...array_values(design::MODULE_KEYS['tattoo1at']));
-        foreach (design::TATTOO_PLACES as $id => $at) {
-            $this->assertEmpty(array_diff($at, $places), $id);
-        }
+    public function test_tattoos_removed(): void {
+        $this->resetAfterTest();
+        set_config('allowtattoos', 1, 'local_vravatar');
+        set_config('allowculturaltattoos', 1, 'local_vravatar');
+        $saved = ['schema' => design::SCHEMA, 'color' => 'teal', 'neckwear' => 'pounamu', 'tattoo1' => 'anchor',
+            'tattoo1at' => 'forearmleft', 'tattoo1size' => 'large', 'tattoo1ink' => 'navy', 'tattoo2' => 'star',
+            'tattoo2at' => 'cheekleft'];
+        $clean = design::clean(json_encode($saved));
+        $this->assertSame('teal', $clean['color']);
+        $this->assertSame('pounamu', $clean['neckwear']);
+        $this->assertSame(array_keys(design::defaults()), array_keys($clean));
+        $this->assertEmpty(preg_grep('/tattoo/', array_keys($clean)));
+        $this->assertEmpty(preg_grep('/tattoo/', array_keys(design::choices())));
+        $this->assertEmpty(preg_grep('/tattoo/', array_keys(design::defaults())));
+
+        // A preference stored by 0.2.3 loads the same way.
+        $user = $this->getDataGenerator()->create_user();
+        set_user_preference(design::PREFERENCE, json_encode($saved), $user->id);
+        $loaded = design::load($user->id);
+        $this->assertSame('pounamu', $loaded['neckwear']);
+        $this->assertEmpty(preg_grep('/tattoo/', array_keys($loaded)));
     }
 
     /**
@@ -473,17 +422,13 @@ final class design_test extends \advanced_testcase {
             $longest[$flag] = true;
         }
         $json = json_encode($longest);
-        // With the accessory and tattoo keys (2026-11-28) it still leaves a third of the cap free.
+        // With the accessory keys (2026-11-28) it still leaves a third of the cap free.
         $this->assertLessThan(design::MAXBYTES * 2 / 3, strlen($json), $json);
         // A real document of the longest values (a costume id that exists) is kept whole.
         $real = $longest;
         $real['outfit'] = 'device-computer';
         $this->assertSame(array_keys(design::defaults()), array_keys(design::clean($real)));
         foreach ($real as $key => $value) {
-            if (preg_match('/^tattoo[1-4]/', $key)) {
-                // The longest tattoo values do not hold together (a design and a place it does not allow).
-                continue;
-            }
             $this->assertSame($value, design::clean(json_encode($real))[$key], $key);
         }
     }

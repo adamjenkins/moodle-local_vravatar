@@ -316,35 +316,16 @@ Feature: Users design their own VR avatar
     And the field "Balanced" matches value ""
     And the field "Pirate tricorne" matches value "1"
 
-  Scenario: Without JavaScript accessories and a tattoo are saved and kept
+  Scenario: Without JavaScript accessories and a pounamu pendant are saved and kept, and no tattoo is offered
     Given I log in as "student1"
     And I visit "/local/vravatar/index.php"
-    When I set the field "Bow tie" to "1"
+    When I set the field "Pounamu (greenstone) pendant on a cord" to "1"
     And I set the field "Hoops" in the "#local-vravatar-group-earrings" "css_element" to "1"
     And I set the field "Watch" in the "#local-vravatar-group-wristleft" "css_element" to "1"
-    And I set the field "Anchor" in the "#local-vravatar-group-tattoo1" "css_element" to "1"
-    And I set the field "Left forearm" in the "#local-vravatar-group-tattoo1at" "css_element" to "1"
     And I press "Save"
     Then I should see "Your avatar was saved."
-    And the field "Bow tie" matches value "1"
+    And the field "Pounamu (greenstone) pendant on a cord" matches value "1"
     And the field "Hoops" in the "#local-vravatar-group-earrings" "css_element" matches value "1"
     And the field "Watch" in the "#local-vravatar-group-wristleft" "css_element" matches value "1"
-    And the field "Anchor" in the "#local-vravatar-group-tattoo1" "css_element" matches value "1"
-    And the field "Left forearm" in the "#local-vravatar-group-tattoo1at" "css_element" matches value "1"
-    And I should not see "Māori-style (kirituhi)"
-
-  Scenario: The site decides whether tattoos and the traditional cultural set are offered
-    Given the following config values are set as admin:
-      | config               | value | plugin         |
-      | allowculturaltattoos | 1     | local_vravatar |
-    And I log in as "student1"
-    When I visit "/local/vravatar/index.php"
-    Then I should see "Māori-style (kirituhi)"
-    And I should see "not either of them"
-    And the following config values are set as admin:
-      | config       | value | plugin         |
-      | allowtattoos | 0     | local_vravatar |
-    And I reload the page
-    And I should not see "Tattoo 1"
-    And I should not see "Māori-style (kirituhi)"
-    And I should see "Neck and chest"
+    And "#local-vravatar-group-tattoo1" "css_element" should not exist
+    And I should not see "Tattoo"

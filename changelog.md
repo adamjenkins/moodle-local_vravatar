@@ -3,6 +3,31 @@
 All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.4] - 2026-12-02
+
+### Removed
+
+- Tattoos, both the generic and the traditional cultural designs (owner, 2026-12-02, on cultural
+  advice): the four tattoo slots (`tattoo1` to `tattoo4` with their `at`, `size`
+  and `ink` keys), the settings `allowtattoos` and `allowculturaltattoos`, the tattoo parts and tiles
+  of the Accessories tab, and their strings. `design::clean()` drops tattoo keys like any unknown key.
+  The Accessories tab is now named "Accessories".
+
+### Added
+
+- Neckwear `pounamu` (a plain pounamu toki, the blade of an adze, on a dark cord) and `bone` (a
+  plain bone drop on a cord), in the jewellery group. They are drawn by mod_vrroom 0.2.5's avatar
+  builder.
+- Upgrade step 2026120200: it unsets the two tattoo settings and removes the tattoo keys from every
+  stored design, keeping the rest of each design.
+
+### Tests
+
+- PHPUnit `design_test::test_tattoos_removed` (a design or stored preference with tattoo keys
+  loads without them) and `test_pendants`; `designer_test::test_accessories_tab` (no tattoo parts
+  whatever the old settings say; the pendants are offered and named). Behat: a pounamu pendant is
+  saved without JavaScript, and no tattoo is offered.
+
 ## [0.2.3] - 2026-12-01
 
 ### Changed

@@ -197,49 +197,34 @@ final class designer_test extends \advanced_testcase {
     }
 
     /**
-     * The Accessories tab: its parts, the tattoo parts only while the site allows tattoos, the
-     * cultural designs only while those are allowed too, each tradition with its description.
+     * The Accessories tab: its five parts and no tattoos, whatever the old tattoo settings say; the
+     * pounamu and bone pendants are offered with the other neckwear, each named.
      */
     public function test_accessories_tab(): void {
         global $PAGE;
         $this->resetAfterTest();
-        $parts = function (): array {
-            global $PAGE;
-            $designer = new designer(design::clean([]), false, true, false, new \core\url('/local/vravatar/index.php'));
-            $data = $designer->export_for_template($PAGE->get_renderer('core'));
-            $section = $data['sections'][6];
-            $this->assertSame(get_string('tab_accessories', 'local_vravatar'), $section['tablabel']);
-            $designs = [];
-            $helps = [];
-            foreach ($section['parts'] as $part) {
-                foreach ($part['items'] as $item) {
-                    if (($item['radio']['name'] ?? '') === 'tattoo1') {
-                        $designs = array_column($item['radio']['options'], 'value');
-                        $helps = array_filter(array_column($item['radio']['groups'], 'help'));
-                    }
+        set_config('allowtattoos', 1, 'local_vravatar');
+        set_config('allowculturaltattoos', 1, 'local_vravatar');
+        $designer = new designer(design::clean([]), false, true, false, new \core\url('/local/vravatar/index.php'));
+        $data = $designer->export_for_template($PAGE->get_renderer('core'));
+        $section = $data['sections'][6];
+        $this->assertSame(get_string('tab_accessories', 'local_vravatar'), $section['tablabel']);
+        $labels = array_column($section['parts'], 'label');
+        $this->assertSame(array_map(fn($part) => get_string('part_' . $part, 'local_vravatar'),
+            ['neck', 'ears', 'wrists', 'ankles', 'metal']), $labels);
+        $names = [];
+        $neckwear = [];
+        foreach ($section['parts'] as $part) {
+            foreach ($part['items'] as $item) {
+                $names[] = $item['radio']['name'] ?? '';
+                if (($item['radio']['name'] ?? '') === 'neckwear') {
+                    $neckwear = array_column($item['radio']['options'], 'label', 'value');
                 }
             }
-            return [array_column($section['parts'], 'label'), $designs, $helps];
-        };
-        // By default: generic tattoos only.
-        [$labels, $designs, $helps] = $parts();
-        $this->assertContains(get_string('part_tattoo4', 'local_vravatar'), $labels);
-        $this->assertContains('anchor', $designs);
-        $this->assertNotContains('maoriface', $designs);
-        $this->assertSame([], $helps);
-        // Cultural designs allowed: offered under their traditions, each described.
-        set_config('allowculturaltattoos', 1, 'local_vravatar');
-        [$labels, $designs, $helps] = $parts();
-        $this->assertContains('maoriface', $designs);
-        $this->assertCount(8, $helps);
-        foreach ($helps as $help) {
-            $this->assertStringNotContainsString('[[', $help);
         }
-        // No tattoos at all: no tattoo parts.
-        set_config('allowtattoos', 0, 'local_vravatar');
-        [$labels, $designs] = $parts();
-        $this->assertNotContains(get_string('part_tattoo1', 'local_vravatar'), $labels);
-        $this->assertContains(get_string('part_neck', 'local_vravatar'), $labels);
+        $this->assertEmpty(preg_grep('/tattoo/', $names));
+        $this->assertSame(get_string('neckwear_pounamu', 'local_vravatar'), $neckwear['pounamu']);
+        $this->assertSame(get_string('neckwear_bone', 'local_vravatar'), $neckwear['bone']);
     }
 
     /**

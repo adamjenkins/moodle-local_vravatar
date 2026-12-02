@@ -34,7 +34,6 @@
 import * as THREE from 'vrroomruntime_builtin/three-lazy';
 import * as AvatarModel from 'vrroomruntime_builtin/live/avatarmodel-lazy';
 import * as Wardrobe from 'vrroomruntime_builtin/live/avatarwardrobe-lazy';
-import * as Tattoo from 'vrroomruntime_builtin/live/avatartattoo-lazy';
 import Log from 'core/log';
 
 /** Size of a picture (px, before the device pixel ratio). */
@@ -104,12 +103,6 @@ const tileDesign = (design, key, value) => {
         }
     }
     shown[key] = value === '1' ? true : value;
-    // A tattoo design's tile is drawn flat: which design, in the slot's ink.
-    const slot = /^tattoo([1-4])$/.exec(key);
-    if (slot) {
-        shown.tattooshown = value;
-        shown.inkshown = design['tattoo' + slot[1] + 'ink'];
-    }
     if (typeof shown.eyewear === 'string') {
         shown.glasses = shown.eyewear !== 'none';
     }
@@ -194,39 +187,6 @@ export const createTiles = (config) => {
     let drawsize = SIZE;
 
     /**
-     * Draw one design and give it back as an image address.
-     *
-     * @param {Object} design The design.
-     * @param {string} framing "face" (the head), "bust" (head and shoulders) or "whole".
-     * @param {number} size Picture size (px).
-     * @returns {string} A data: URL.
-     */
-    const flat = document.createElement('canvas');
-    /**
-     * A tattoo design drawn flat (its tile), in the slot's ink on the user's skin colour.
-     *
-     * @param {Object} design The design.
-     * @param {string} id Design id.
-     * @param {number} size Picture size (px).
-     * @returns {string} A data: URL.
-     */
-    const drawTattoo = (design, id, size) => {
-        const px = size * ratio;
-        flat.width = px;
-        flat.height = px;
-        const ctx = flat.getContext('2d');
-        const skins = AvatarModel.SKIN_TONES || {};
-        const colours = AvatarModel.COLOURS || {};
-        const skin = design.skin === 'match' ? colours[design.color] : skins[design.skin];
-        ctx.clearRect(0, 0, px, px);
-        if (typeof Tattoo.drawTattooTile === 'function') {
-            Tattoo.drawTattooTile(ctx, id, {x: 0, y: 0, size: px, ink: (Tattoo.INKS || {})[design.inkshown] || '#23252b',
-                skin: skin || '#c99266'});
-        }
-        return flat.toDataURL('image/png');
-    };
-
-    /**
      * Put the design on the one avatar the tiles share, standing, with the name tag and the ring hidden.
      *
      * @param {Object} design The design.
@@ -289,10 +249,15 @@ export const createTiles = (config) => {
         return null;
     };
 
+    /**
+     * Draw one design and give it back as an image address.
+     *
+     * @param {Object} design The design.
+     * @param {string} framing "face" (the head), "bust" (head and shoulders) or "whole".
+     * @param {number} size Picture size (px).
+     * @returns {string} A data: URL.
+     */
     const draw = (design, framing, size = SIZE) => {
-        if (framing === 'tattoo') {
-            return drawTattoo(design, design.tattooshown, size);
-        }
         if (size !== drawsize) {
             renderer.setSize(size, size, false);
             drawsize = size;

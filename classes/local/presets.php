@@ -102,11 +102,9 @@ final class presets {
         ],
     ];
 
-    /** @var string[] Keys of the accessories and tattoos a look may leave out (they are then none). */
+    /** @var string[] Keys of the accessories a look may leave out (they are then none). */
     private const ACCESSORY_KEYS = ['neckwear', 'chest', 'earrings', 'hairflower', 'wristleft', 'wristright', 'ankleleft',
-        'ankleright', 'metal', 'fabric', 'tattoo1', 'tattoo1at', 'tattoo1size', 'tattoo1ink', 'tattoo2', 'tattoo2at',
-        'tattoo2size', 'tattoo2ink', 'tattoo3', 'tattoo3at', 'tattoo3size', 'tattoo3ink', 'tattoo4', 'tattoo4at',
-        'tattoo4size', 'tattoo4ink'];
+        'ankleright', 'metal', 'fabric'];
 
     /**
      * The presets, each as the keys it sets, cleaned: only allowed values are kept.
@@ -117,7 +115,7 @@ final class presets {
         $all = [];
         $choices = design::choices();
         foreach (self::PRESETS as $id => $keys) {
-            // The accessory and tattoo keys a look does not name take their defaults (none).
+            // The accessory keys a look does not name take their defaults (none).
             $keys += array_intersect_key(design::MODULE_DEFAULTS, array_flip(self::ACCESSORY_KEYS));
             $preset = [];
             foreach ($keys as $key => $value) {

@@ -25,6 +25,7 @@ there is nothing to moderate:
 | Costume | none, one of 50 outfits drawn on the avatar itself (travel, work, service, health, science, school, everyday, formal, traditional dress, sport, fun and fantasy), or one of 4 screen devices (a laptop, a computer screen, an old television, a desktop computer; see [Costumes and credits](#costumes-and-credits)) |
 | Hands | natural · cartoon · gloves · robot · paws, in the skin colour or any of the named colours |
 | Extras | 33 hats (everyday, smart, faith and tradition, work and uniform, celebration, dress-up), 17 eyewear (glasses, sunglasses, sport and safety, monocle, eye patch) in 13 frame colours |
+| Accessories | neckwear (ties, scarves, chains, a pendant, a pounamu (New Zealand greenstone) pendant and a bone pendant on a cord, a medallion, pearls, a medal, a lanyard), a pin or flower on the chest, earrings, a flower behind the ear, bracelets and watches on each wrist, anklets on each ankle, in 4 metals and the accent or any named colour |
 | Picture | the user's Moodle profile picture as a round badge on the face (shown by default; each user can untick it) |
 
 The heads are stylised to match the bodies, not photographs. Every new part defaults to the look
