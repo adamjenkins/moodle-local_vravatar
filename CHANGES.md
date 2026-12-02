@@ -9,7 +9,8 @@
   pendant, a plain toki (adze blade) shape on a dark cord, and a plain bone drop on a cord.
   Both are plain forms, with no figure and no carved pattern.
 
-Needs VR room 0.2.5 or later, whose avatar builder draws the two pendants and no longer draws tattoos.
+Needs VR room 0.2.5 or later (version 2026120200), with its built-in run mode 0.2.5 (2026120200): its avatar
+builder draws the two pendants and no longer draws tattoos.
 
 ### Updating
 

@@ -210,8 +210,11 @@ final class designer_test extends \advanced_testcase {
         $section = $data['sections'][6];
         $this->assertSame(get_string('tab_accessories', 'local_vravatar'), $section['tablabel']);
         $labels = array_column($section['parts'], 'label');
-        $this->assertSame(array_map(fn($part) => get_string('part_' . $part, 'local_vravatar'),
-            ['neck', 'ears', 'wrists', 'ankles', 'metal']), $labels);
+        $expected = array_map(
+            fn($part) => get_string('part_' . $part, 'local_vravatar'),
+            ['neck', 'ears', 'wrists', 'ankles', 'metal']
+        );
+        $this->assertSame($expected, $labels);
         $names = [];
         $neckwear = [];
         foreach ($section['parts'] as $part) {

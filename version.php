@@ -35,5 +35,7 @@ $plugin->supported = [502, 503];
 // costume assets in 2026101001; the hand styles, face styles and upper body the designer previews
 // in mod_vrroom 0.2.0 (2026112700); the avatar modules under their -lazy names (left out of the JavaScript
 // every page loads) in mod_vrroom 0.2.1 and its built-in runtime 0.2.1 (both 2026112901); the screen face as a
-// coloured device screen, never the first dark one (owner, 2026-11-29), in mod_vrroom 0.2.3 (2026112905).
-$plugin->dependencies = ['mod_vrroom' => 2026112905, 'vrroomruntime_builtin' => 2026112905];
+// coloured device screen, never the first dark one (owner, 2026-11-29), in mod_vrroom 0.2.3 (2026112905); the
+// pounamu and bone pendants, with no tattoos (owner, 2026-12-02), in mod_vrroom 0.2.5 and its built-in runtime 0.2.5
+// (both 2026120200).
+$plugin->dependencies = ['mod_vrroom' => 2026120200, 'vrroomruntime_builtin' => 2026120200];

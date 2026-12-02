@@ -18,6 +18,7 @@ All notable changes to this plugin are documented here. The format follows
 - Neckwear `pounamu` (a plain pounamu toki, the blade of an adze, on a dark cord) and `bone` (a
   plain bone drop on a cord), in the jewellery group. They are drawn by mod_vrroom 0.2.5's avatar
   builder.
+- Needs mod_vrroom and vrroomruntime_builtin 2026120200 (0.2.5).
 - Upgrade step 2026120200: it unsets the two tattoo settings and removes the tattoo keys from every
   stored design, keeping the rest of each design.
 

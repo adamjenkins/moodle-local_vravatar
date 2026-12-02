@@ -38,8 +38,8 @@ function xmldb_local_vravatar_upgrade($oldversion) {
         unset_config('allowtattoos', 'local_vravatar');
         unset_config('allowculturaltattoos', 'local_vravatar');
         $like = $DB->sql_like('value', ':tattoo');
-        $rows = $DB->get_recordset_select('user_preferences', "name = :name AND $like",
-            ['name' => 'local_vravatar_design', 'tattoo' => '%"tattoo%']);
+        $params = ['name' => 'local_vravatar_design', 'tattoo' => '%"tattoo%'];
+        $rows = $DB->get_recordset_select('user_preferences', "name = :name AND $like", $params);
         foreach ($rows as $row) {
             $document = json_decode($row->value, true);
             if (!is_array($document)) {
