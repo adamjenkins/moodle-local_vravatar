@@ -17,8 +17,9 @@
  * Pictures for the designer's tiles, drawn by VR room's own avatar builder.
  *
  * One small offscreen renderer draws the user's own avatar with one choice changed (a hairstyle, a
- * nose, a body shape ...) and frames the part that choice changes: the head for a face choice, the
- * whole avatar for a body choice or a preset. Each picture becomes a plain image in its tile. A
+ * nose, a body shape ...) and frames the part that choice changes: the head for a hairstyle or a hat,
+ * the face without its hair for what is on the face (eyes, a nose, a beard), the whole avatar for a
+ * body choice or a preset. Each picture becomes a plain image in its tile. A
  * picture is drawn again only when the rest of the avatar changed since (a new hair colour redraws
  * the hairstyles, not the noses), and the tab in view is drawn first, one picture at a time between
  * frames, so the page stays responsive.
@@ -62,6 +63,9 @@ const neutral = (design) => {
     }
     return shown;
 };
+
+/** The parts of the head a "features" picture frames: the face and the jaw, without the hair. */
+const FEATURE_PARTS = ['skull', 'facescreen', 'nose', 'beardface', 'beardlower'];
 
 /** The keys whose tiles are drawn without eyewear: what they change is round the eyes. */
 const EYE_KEYS = ['eyes', 'eyecolor', 'eyespace', 'brows', 'browcolor', 'makeup', 'lines'];
@@ -253,7 +257,8 @@ export const createTiles = (config) => {
      * Draw one design and give it back as an image address.
      *
      * @param {Object} design The design.
-     * @param {string} framing "face" (the head), "bust" (head and shoulders) or "whole".
+     * @param {string} framing "face" (the head), "features" (the face and the jaw), "bust" (head and shoulders) or
+     *     "whole".
      * @param {number} size Picture size (px).
      * @returns {string} A data: URL.
      */
@@ -271,6 +276,19 @@ export const createTiles = (config) => {
         }
         const closeup = framing !== 'whole' && head && head.visible;
         const box = closeup ? visibleBox(head) : visibleBox(avatar.group);
+        if (framing === 'features' && closeup) {
+            // The face and the jaw, with what is on them, without the hair round them.
+            const face = new THREE.Box3();
+            FEATURE_PARTS.forEach((name) => {
+                const part = avatar.group.getObjectByName(name);
+                if (part) {
+                    face.union(visibleBox(part));
+                }
+            });
+            if (!face.isEmpty()) {
+                box.copy(face);
+            }
+        }
         if (framing === 'bust' && !box.isEmpty()) {
             // Down to the chest.
             box.min.y -= 0.42;

@@ -132,10 +132,15 @@ final class designer_test extends \advanced_testcase {
             $this->assertTrue($radios[$key]['isswatch'], $key);
             $this->assertCount(1, $radios[$key]['groups'], $key);
         }
+        // What is on the face is drawn closer than the head with its hair (faces round, 2026-12-03).
         foreach (
-            ['eyes', 'eyespace', 'brows', 'nose', 'mouth', 'earshape', 'cheeks', 'freckles', 'marks', 'lines', 'makeup',
-            'hairgrey', 'eyewear', 'facelayout'] as $key
+            ['eyes', 'eyespace', 'brows', 'nose', 'mouth', 'cheeks', 'freckles', 'marks', 'lines', 'makeup',
+            'beard'] as $key
         ) {
+            $this->assertFalse($radios[$key]['isswatch'], $key);
+            $this->assertSame('features', $radios[$key]['options'][1]['render'], $key);
+        }
+        foreach (['earshape', 'hairgrey', 'eyewear', 'facelayout'] as $key) {
             $this->assertFalse($radios[$key]['isswatch'], $key);
             $this->assertSame('face', $radios[$key]['options'][1]['render'], $key);
         }

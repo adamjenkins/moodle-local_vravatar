@@ -128,8 +128,10 @@ class designer implements renderable, templatable {
 
     /**
      * How the picture on each tile of a key is drawn by the page (data-render): "face" the user's
-     * avatar with that choice, seen close up; "whole" the whole avatar. Keys not listed have no
-     * drawn picture (colours are swatches, hands are silhouettes).
+     * avatar with that choice, the head seen close up; "features" closer still, the face and the
+     * jaw without the hair, for what is on the face (long hair would leave the face small);
+     * "whole" the whole avatar. Keys not listed have no drawn picture (colours are swatches, hands
+     * are silhouettes).
      *
      * @var string[]
      */
@@ -137,18 +139,18 @@ class designer implements renderable, templatable {
         'face' => 'face',
         'head' => 'face',
         'facelayout' => 'face',
-        'eyes' => 'face',
-        'eyespace' => 'face',
-        'brows' => 'face',
-        'nose' => 'face',
-        'mouth' => 'face',
+        'eyes' => 'features',
+        'eyespace' => 'features',
+        'brows' => 'features',
+        'nose' => 'features',
+        'mouth' => 'features',
         'earshape' => 'face',
-        'cheeks' => 'face',
-        'freckles' => 'face',
-        'marks' => 'face',
-        'lines' => 'face',
-        'makeup' => 'face',
-        'beard' => 'face',
+        'cheeks' => 'features',
+        'freckles' => 'features',
+        'marks' => 'features',
+        'lines' => 'features',
+        'makeup' => 'features',
+        'beard' => 'features',
         'ears' => 'face',
         'hair' => 'face',
         'hairgrey' => 'face',
