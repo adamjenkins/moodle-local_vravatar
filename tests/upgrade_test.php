@@ -56,13 +56,13 @@ final class upgrade_test extends \advanced_testcase {
         $this->assertFalse(get_config('local_vravatar', 'allowtattoos'));
         $this->assertFalse(get_config('local_vravatar', 'allowculturaltattoos'));
         $this->assertSame('1', get_config('local_vravatar', 'allowpicture'));
-        $stored = json_decode($DB->get_field('user_preferences', 'value',
-            ['userid' => $inked->id, 'name' => design::PREFERENCE]), true);
-        $this->assertSame(['schema' => design::SCHEMA, 'body' => 'slim'], $stored);
-        $this->assertSame($plainjson, $DB->get_field('user_preferences', 'value',
-            ['userid' => $plain->id, 'name' => design::PREFERENCE]));
-        $this->assertSame('{"tattoo1": broken', $DB->get_field('user_preferences', 'value',
-            ['userid' => $broken->id, 'name' => design::PREFERENCE]));
+        $saved = function (\stdClass $user) use ($DB) {
+            $where = ['userid' => $user->id, 'name' => design::PREFERENCE];
+            return $DB->get_field('user_preferences', 'value', $where);
+        };
+        $this->assertSame(['schema' => design::SCHEMA, 'body' => 'slim'], json_decode($saved($inked), true));
+        $this->assertSame($plainjson, $saved($plain));
+        $this->assertSame('{"tattoo1": broken', $saved($broken));
         $this->assertSame('textarea', get_user_preferences('htmleditor', null, $inked));
         $this->assertSame('slim', design::load((int)$inked->id)['body']);
     }
