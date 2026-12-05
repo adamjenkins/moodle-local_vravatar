@@ -5,11 +5,19 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-06
+
 ### Changed
 
 - Moodle 5.2 dropped (owner, 2026-12-05): `version.php` `requires` 2026100500 (5.3.0) and `supported`
   `[503, 503]`; `composer.json` `moodle/moodle` `>=5.3 <5.4`; README and the camp listing say 5.3 only. CI
   already ran 5.3 only.
+- Designer tiles for what sits on the face (eyes, brows, nose, mouth, skin details, facial hair) are framed
+  on the face and jaw (VR room's `skull`, `facescreen`, `nose`, `beardface` and `beardlower` parts) without
+  the hair, so long hair no longer leaves the face small (`amd/src/tiles.js` framing `features`,
+  `classes/output/designer.php`). A part missing from the avatar is skipped and the head framing is kept.
+- Still needs mod_vrroom and vrroomruntime_builtin 2026120200 (0.2.5): every part the tiles frame is drawn
+  by that version.
 
 ### Added
 

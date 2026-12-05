@@ -1,8 +1,24 @@
 # Changes
 
-## Next release (not yet released)
+## 0.2.5 (2026-12-06) — BETA
 
 - **Moodle 5.3 only.** Moodle 5.2 is no longer supported: the plugin needs Moodle 5.3.0 or later.
+- **Clearer face tiles in the designer.** The tiles for eyes, eyebrows, nose, mouth, skin details and
+  facial hair now show the face and jaw without the hair round them, so long hair no longer leaves the
+  face small in the picture.
+
+Needs VR room 0.2.5 or later (version 2026120200), with its built-in run mode 0.2.5 (2026120200), as
+0.2.4 did.
+
+### Updating
+
+Replace the plugin's files and run the site upgrade. There is no database change in this release.
+
+### Known gaps
+
+- Nothing in this release has been tried in a headset yet.
+- Live rooms with real voice audio have not been tried with these avatars.
+- The designer has not been tried in Firefox.
 
 ## 0.2.4 (2026-12-02) — BETA
 
