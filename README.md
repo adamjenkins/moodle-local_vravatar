@@ -60,7 +60,7 @@ choices are saved and used all the same. Without JavaScript the form still saves
 
 ## Requirements
 
-- Moodle 5.2 or 5.3 (`$plugin->supported = [502, 503]`).
+- Moodle 5.3 (`$plugin->supported = [503, 503]`). Moodle 5.2 is no longer supported.
 - VR room (`mod_vrroom`) 0.2.5 (2026120200) or later, with its built-in run mode
   (`vrroomruntime_builtin`) 0.2.5 (2026120200): it provides the `avatar_appearance` hook (with the costume model
   addresses), the bundled three.js and the avatar builder this plugin uses.

@@ -28,9 +28,10 @@ $plugin->component = 'local_vravatar';
 $plugin->version = 2026120200;
 $plugin->release = '0.2.4';
 $plugin->maturity = MATURITY_BETA;
-// Moodle 5.2.0 (the v5.2.0 tag's public/version.php: 2026042000.00).
-$plugin->requires = 2026042000;
-$plugin->supported = [502, 503];
+// Moodle 5.3.0 (the v5.3.0 tag's public/version.php: 2026100500.00); Moodle 5.2 is no longer supported (owner,
+// 2026-12-05).
+$plugin->requires = 2026100500;
+$plugin->supported = [503, 503];
 // The avatar_appearance hook and the shared avatar builder arrived in mod_vrroom 2026101000, the
 // costume assets in 2026101001; the hand styles, face styles and upper body the designer previews
 // in mod_vrroom 0.2.0 (2026112700); the avatar modules under their -lazy names (left out of the JavaScript

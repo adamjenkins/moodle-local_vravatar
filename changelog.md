@@ -3,6 +3,19 @@
 All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+
+- Moodle 5.2 dropped (owner, 2026-12-05): `version.php` `requires` 2026100500 (5.3.0) and `supported`
+  `[503, 503]`; `composer.json` `moodle/moodle` `>=5.3 <5.4`; README and the camp listing say 5.3 only. CI
+  already ran 5.3 only.
+
+### Added
+
+- `tests/upgrade_test.php`: the 2026120200 upgrade step (tattoos removed) removes both tattoo settings and the
+  tattoo keys of every saved design, and leaves everything else alone.
+
 ## [0.2.4] - 2026-12-02
 
 ### Removed

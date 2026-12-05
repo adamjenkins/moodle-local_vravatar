@@ -1,5 +1,9 @@
 # Changes
 
+## Next release (not yet released)
+
+- **Moodle 5.3 only.** Moodle 5.2 is no longer supported: the plugin needs Moodle 5.3.0 or later.
+
 ## 0.2.4 (2026-12-02) — BETA
 
 - **Tattoos removed.** The tattoos are gone from the designer, with both of their site settings

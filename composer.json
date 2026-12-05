@@ -3,7 +3,7 @@
     "description": "Lets each user design the avatar that stands for them in VR room live rooms, from ready-made parts",
     "type": "moodle-local",
     "require": {
-        "moodle/moodle": ">=5.2 <5.4",
+        "moodle/moodle": ">=5.3 <5.4",
         "moodle/composer-installer": "^1.0",
         "adamjenkins/moodle-mod_vrroom": "^0.2.5"
     },
