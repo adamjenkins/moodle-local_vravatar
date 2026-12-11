@@ -5,6 +5,19 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- On a phone the designer's eight tabs no longer squeeze their names out of the tab ("Accessories", and "Costume" on
+  the narrowest phones, ran past the tab's edge): each tab is as wide as its name, and the row scrolls sideways where
+  they do not all fit (`styles.css`).
+
+### Tests
+
+- `tests/local/access_test.php`: the page's access check (`\local_vravatar\local\access::require_designer()`, now
+  used by `index.php`) sends someone who is not logged in to the login page without logging them in as guest, and
+  refuses the guest account and a user without `local/vravatar:edit`. Behat: someone who is not logged in is sent to
+  the login page.
+
 ## [0.2.5] - 2026-12-06
 
 ### Changed

@@ -163,14 +163,22 @@
         z-index: 3;
         flex-wrap: nowrap;
         gap: 0.1rem;
+        /* One row of tabs, each as wide as its name: where the eight do not fit the row scrolls sideways (the last
+           tab shows cut off at the edge), so no name runs out of its tab. */
+        overflow-x: auto;
+        scrollbar-width: none;
+        /* Room for the focus ring, which the scrolling row would otherwise clip at its ends. */
+        padding-left: 0.35rem;
+        padding-right: 0.35rem;
     }
 
-    /* All seven tabs fit: smaller icons and names, sharing the width. */
+    /* Smaller icons and names, each tab at least as wide as its name. */
     .local-vravatar-js .local-vravatar-tab {
-        flex: 1 1 0;
-        min-width: 0;
-        padding: 0.35rem 0.05rem 0.25rem;
+        flex: 1 0 auto;
+        min-width: 2.75rem;
+        padding: 0.35rem 0.3rem 0.25rem;
         font-size: 0.62rem;
+        white-space: nowrap;
     }
 
     .local-vravatar-js .local-vravatar-tabicon {
