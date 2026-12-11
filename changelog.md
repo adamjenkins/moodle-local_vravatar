@@ -5,6 +5,8 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-11
+
 ### Fixed
 
 - On a phone the designer's eight tabs no longer squeeze their names out of the tab ("Accessories", and "Costume" on
@@ -17,6 +19,11 @@ All notable changes to this plugin are documented here. The format follows
   used by `index.php`) sends someone who is not logged in to the login page without logging them in as guest, and
   refuses the guest account and a user without `local/vravatar:edit`. Behat: someone who is not logged in is sent to
   the login page.
+
+### Unchanged
+
+- Still needs mod_vrroom and vrroomruntime_builtin 2026120200 (0.2.5), and `composer.json` `^0.2.5`: nothing in this
+  release uses anything newer. Tried with VR room 0.2.6 (2026120600) on Moodle 5.3.2.
 
 ## [0.2.5] - 2026-12-06
 

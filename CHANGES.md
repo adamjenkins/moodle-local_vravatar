@@ -1,5 +1,27 @@
 # Changes
 
+## 0.2.6 (2026-12-11) — BETA
+
+- **Designer tabs on a phone.** The eight tabs no longer squeeze their names out of the tab
+  ("Accessories", and "Costume" on the narrowest phones, ran past the tab's edge). Each tab is now as
+  wide as its name, and the row of tabs scrolls sideways where they do not all fit.
+- **Tests for who may open the designer.** Someone who is not logged in is sent to the login page
+  (never logged in as guest on the way), and the guest account and users without the
+  *Design your own VR avatar* capability are refused. The page already did this; it is now tested.
+
+Needs VR room 0.2.5 or later (version 2026120200), with its built-in run mode 0.2.5 (2026120200), as
+0.2.5 did.
+
+### Updating
+
+Replace the plugin's files and run the site upgrade. There is no database change in this release.
+
+### Known gaps
+
+- Nothing in this release has been tried in a headset yet.
+- Live rooms with real voice audio have not been tried with these avatars.
+- The designer has not been tried in Firefox.
+
 ## 0.2.5 (2026-12-06) — BETA
 
 - **Moodle 5.3 only.** Moodle 5.2 is no longer supported: the plugin needs Moodle 5.3.0 or later.
