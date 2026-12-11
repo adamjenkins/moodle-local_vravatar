@@ -25,16 +25,14 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use local_vravatar\local\access;
 use local_vravatar\local\design;
 
 require(__DIR__ . '/../../config.php');
 
+// Logged in (never as guest) with local/vravatar:edit in one's own user context.
 require_login(null, false);
-if (isguestuser()) {
-    throw new \moodle_exception('noguest');
-}
-$context = \context_user::instance((int)$USER->id);
-require_capability('local/vravatar:edit', $context);
+$context = access::require_designer();
 
 $url = new \core\url('/local/vravatar/index.php');
 $title = get_string('myavatar', 'local_vravatar');

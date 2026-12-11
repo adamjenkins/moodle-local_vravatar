@@ -107,6 +107,12 @@ Feature: Users design their own VR avatar
     And I should not see "Example context"
     And I should not see "Show my profile picture on my avatar"
 
+  Scenario: Someone who is not logged in is sent to the login page, not to the designer
+    When I visit "/local/vravatar/index.php"
+    Then I should see "Log in"
+    And I should not see "My VR avatar"
+    And "Save" "button" should not exist
+
   Scenario: An administrator finds the profile picture setting on by default
     Given I log in as "admin"
     When I navigate to "Plugins > Local plugins > VR avatar" in site administration
