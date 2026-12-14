@@ -1080,3 +1080,44 @@
         scroll-behavior: auto;
     }
 }
+
+/*
+ * On a phone the rows sit under the preview strip once it has stuck to the top: the part buttons are one line that
+ * scrolls sideways, the rows a little tighter, and the choices at least a screen tall, so the strip can stick on a
+ * part with few rows too (three rows of choices show between the tabs and Save).
+ */
+@media (max-width: 767.98px) {
+    .local-vravatar-js [data-region="form"] {
+        min-height: calc(100vh - var(--navbar-height, 60px));
+    }
+
+    .local-vravatar .local-vravatar-partchips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 0 0.35rem 0.15rem;
+    }
+
+    .local-vravatar .local-vravatar-partchips > * {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .local-vravatar-row {
+        margin-bottom: 0.35rem;
+    }
+
+    .local-vravatar .local-vravatar-row .local-vravatar-grouphead {
+        padding: 0;
+        font-size: 0.9rem;
+    }
+
+    .local-vravatar-track .local-vravatar-tiles,
+    .local-vravatar-track .local-vravatar-swatchgrid {
+        padding-top: 0.25rem;
+    }
+
+    .local-vravatar .local-vravatar-track .local-vravatar-tile-name {
+        font-size: 0.65rem;
+    }
+}
