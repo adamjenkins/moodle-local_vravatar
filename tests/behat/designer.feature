@@ -345,8 +345,9 @@ Feature: Users design their own VR avatar
     And I set the focus on the "#local-vravatar-brows-none" "css_element"
     # From "No eyebrows", the first of the classic brows, down to the first of the brow shapes in the row below.
     When I press the down key
-    Then "#local-vravatar-brows-straight:checked" "css_element" should exist
+    # The field steps read whether a tile is chosen now; a ":checked" CSS step reads the page's first HTML.
+    Then the field with xpath "//input[@id='local-vravatar-brows-straight']" matches value "1"
     And "//p[@data-region='announce'][contains(., 'Eyebrows: Straight')]" "xpath_element" should exist
     When I press the up key
-    Then "#local-vravatar-brows-none:checked" "css_element" should exist
+    Then the field with xpath "//input[@id='local-vravatar-brows-none']" matches value "1"
     And "//p[@data-region='announce'][contains(., 'Eyebrows: No eyebrows')]" "xpath_element" should exist
