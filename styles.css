@@ -1088,7 +1088,14 @@
  */
 @media (max-width: 767.98px) {
     .local-vravatar-js [data-region="form"] {
+        display: flex;
+        flex-direction: column;
         min-height: calc(100vh - var(--navbar-height, 60px));
+    }
+
+    /* Save at the bottom of the screen, under the rows, however few. */
+    .local-vravatar-js .local-vravatar-savebar {
+        margin-top: auto;
     }
 
     .local-vravatar .local-vravatar-partchips {
