@@ -71,19 +71,30 @@ const neutral = (design) => {
 
 /**
  * Outline pictures (data-render "headline", "hairline", "earline"): the real meshes drawn flat, as filled shapes
- * with an ink edge in the house line colour. Each has a fixed frame round the head (m: the box's half width and
- * its middle's height from the head's centre, or from the ears' middle for an ear), so the shapes of one key compare
- * at one scale, and a view: the camera's turn from the front (degrees; an ear is seen from the side).
+ * with an ink edge in the house line colour. Each has a frame round the head (m: the box's half width and its
+ * middle's height from the head's centre, or from the ears' middle for an ear) and a view: the camera's turn from
+ * the front (degrees).
+ * - A head's shape is the face alone, without the neck, filling the frame from the forehead to the chin, on a
+ *   faint grid of "grid" m squares, so its width against its length reads, and a wide head shows more squares.
+ * - A hairstyle is drawn in one frame for all, so the styles compare at one scale.
+ * - An ear is seen from the side, with its rim (a line round the back and top, open to the face) and its darker
+ *   bowl, against the side of the head; an ear that
+ *   stands away from the head (its own width over its depth more than "stands") is seen from the front instead,
+ *   beside the head.
  */
 const OUTLINES = Object.freeze({
-    headline: {half: 0.16, middle: -0.015, turn: 0},
+    headline: {fit: 0.04, turn: 0, grid: 0.02},
     hairline: {half: 0.24, middle: -0.07, turn: 0},
-    earline: {half: 0.085, middle: 0, turn: 90, ear: true},
+    earline: {half: 0.07, middle: 0, turn: 90, ear: true, stands: 1},
 });
+
+/** The ear's rim (its helix) as a share of the ear's width: the inner line is drawn this far in from the edge. */
+const EAR_RIM = 0.2;
 
 /** Colours of the outline pictures: the house ink, the pale skin, the hair's fill, the ear's fill. */
 const LINE = Object.freeze({ink: [33, 37, 41], skin: [243, 238, 232], hair: [108, 117, 125], ear: [222, 226, 230],
-    faint: [173, 181, 189]});
+    faint: [173, 181, 189], grid: [206, 212, 218], gridin: [222, 208, 192], bowl: [196, 202, 209],
+    crease: [73, 80, 87]});
 
 /** Render layers the outline pictures use to draw only part of the avatar (three.js layers 0-31). */
 const LAYER_HEAD = 21;
@@ -336,11 +347,71 @@ export const createTiles = (config) => {
     };
 
     /**
+     * Paint an ear seen from the side: its rim and bowl (the inside, darker), an ink line between them round the
+     * back and top of the ear (open to the face, as an ear's helix is), and an ink edge round it.
+     *
+     * @param {ImageData} image The picture.
+     * @param {Uint8Array} cover coverage() of the ear.
+     * @param {number} forward Which way the face is in the picture: -1 left, 1 right, 0 towards the viewer.
+     * @param {number} width Edge width (px).
+     */
+    const paintEar = (image, cover, forward, width) => {
+        const px = image.width;
+        let x0 = px;
+        let x1 = -1;
+        let y0 = px;
+        let y1 = -1;
+        cover.forEach((c, i) => {
+            if (c) {
+                const x = i % px;
+                const y = (i - x) / px;
+                x0 = Math.min(x0, x);
+                x1 = Math.max(x1, x);
+                y0 = Math.min(y0, y);
+                y1 = Math.max(y1, y);
+            }
+        });
+        if (x1 < 0 || !forward) {
+            paintArea(image, cover, LINE.ear, LINE.ink, width);
+            return;
+        }
+        const rim = Math.max(2, Math.round((x1 - x0) * EAR_RIM));
+        const centre = (x0 + x1) / 2;
+        const line = Math.max(1, width * 0.75);
+        // How far each pixel is from the outside, up to the rim (px).
+        const depth = (x, y) => {
+            let best = rim + 1;
+            for (let dy = -rim; dy <= rim; dy++) {
+                for (let dx = -rim; dx <= rim; dx++) {
+                    const d = Math.sqrt(dx * dx + dy * dy);
+                    const u = x + dx;
+                    const v = y + dy;
+                    if (d < best && (u < 0 || v < 0 || u >= px || v >= px || !cover[v * px + u])) {
+                        best = d;
+                    }
+                }
+            }
+            return best;
+        };
+        paintArea(image, cover, (i) => {
+            const x = i % px;
+            const y = (i - x) / px;
+            const d = depth(x, y);
+            // The rim runs round the back and top: not on the face's side of the ear's lower two thirds.
+            const front = (x - centre) * forward > 0 && y > y0 + (y1 - y0) * 0.35;
+            if (d >= rim - line && d < rim && !front) {
+                return LINE.crease;
+            }
+            return d >= rim ? LINE.bowl : LINE.ear;
+        }, LINE.ink, width);
+    };
+
+    /**
      * Paint a covered area into an image: its fill, and its edge (pixels within width of the outside) in a line colour.
      *
      * @param {ImageData} image The picture.
      * @param {Uint8Array} cover coverage().
-     * @param {number[]} fill RGB of the inside (null: none).
+     * @param {number[]|Function} fill RGB of the inside, or a function of the pixel's index giving it (null: none).
      * @param {number[]} line RGB of the edge.
      * @param {number} width Edge width (px).
      */
@@ -371,7 +442,7 @@ export const createTiles = (config) => {
                 if (edge) {
                     put(i, line);
                 } else if (fill) {
-                    put(i, fill);
+                    put(i, typeof fill === 'function' ? fill(i) : fill);
                 }
             }
         }
@@ -388,47 +459,114 @@ export const createTiles = (config) => {
     const outline = (design, framing, size) => {
         const view = OUTLINES[framing];
         const head = avatar.group.getObjectByName('head');
+        const skull = avatar.group.getObjectByName('skull');
         if (!head || !head.visible) {
             return null;
         }
         const at = head.getWorldPosition(new THREE.Vector3());
-        if (view.ear) {
-            // Close up on the ear: its height and depth (both ears share them).
-            const ears = new THREE.Box3();
-            avatar.group.traverse((node) => {
-                if (node.name === 'ears') {
-                    ears.union(visibleBox(node));
-                }
-            });
-            if (ears.isEmpty()) {
+        let half = view.half;
+        let middle = at.y + (view.middle || 0);
+        let turn = view.turn;
+        let across = at.x;
+        if (view.fit) {
+            // The face from the forehead to the chin, filling the frame.
+            if (!skull) {
                 return null;
             }
-            const centre = ears.getCenter(new THREE.Vector3());
-            at.y = centre.y;
-            at.z = centre.z;
+            const box = visibleBox(skull);
+            if (box.isEmpty()) {
+                return null;
+            }
+            const extent = box.getSize(new THREE.Vector3());
+            half = Math.max(extent.x, extent.y) / 2 + view.fit / 2;
+            middle = (box.min.y + box.max.y) / 2;
+            across = (box.min.x + box.max.x) / 2;
         }
-        const middle = at.y + view.middle;
-        const distance = view.half / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-        const turn = THREE.MathUtils.degToRad(view.turn);
-        // The avatar faces -z; the ear view turns to its left side (+x), where a single earring is not.
-        camera.position.set(at.x + Math.sin(turn) * distance, middle, at.z - Math.cos(turn) * distance);
-        camera.lookAt(at.x, middle, at.z);
+        let stands = false;
+        if (view.ear) {
+            // Close up on the ear on the avatar's left (+x, where a single earring is not).
+            const ear = new THREE.Box3();
+            const point = new THREE.Vector3();
+            avatar.group.traverse((node) => {
+                if (node.name !== 'ears' && !(node.parent && node.parent.name === 'ears')) {
+                    return;
+                }
+                const position = node.geometry && node.geometry.attributes && node.geometry.attributes.position;
+                if (!node.visible || !position) {
+                    return;
+                }
+                for (let i = 0; i < position.count; i++) {
+                    point.fromBufferAttribute(position, i).applyMatrix4(node.matrixWorld);
+                    if (point.x > at.x) {
+                        ear.expandByPoint(point);
+                    }
+                }
+            });
+            if (ear.isEmpty()) {
+                return null;
+            }
+            const extent = ear.getSize(new THREE.Vector3());
+            stands = extent.x > extent.z * view.stands;
+            middle = (ear.min.y + ear.max.y) / 2;
+            at.z = (ear.min.z + ear.max.z) / 2;
+            if (stands) {
+                // From the front, the side of the head at the middle and the ear standing out of it.
+                turn = 0;
+                across = ear.min.x;
+            }
+        }
+        const distance = half / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+        const angle = THREE.MathUtils.degToRad(turn);
+        // The avatar faces -z; a turn of 90 looks at its left side (+x).
+        camera.position.set(across + Math.sin(angle) * distance, middle, at.z - Math.cos(angle) * distance);
+        camera.lookAt(across, middle, at.z);
         camera.updateMatrixWorld();
         const ratio = renderer.getPixelRatio();
         const px = Math.round(size * ratio);
-        // The head (skull, ears, nose, neck) and the part the tile is about.
-        onLayer(['skull', 'ears', 'nose', 'neck'], LAYER_HEAD);
-        onLayer(framing === 'hairline' ? ['hair'] : framing === 'earline' ? ['ears'] : [], LAYER_PART);
-        const headcover = coverage(LAYER_HEAD, px);
-        const partcover = framing === 'headline' ? null : coverage(LAYER_PART, px);
-        const ctx = mask.getContext('2d', {willReadFrequently: true});
-        const image = ctx.createImageData(px, px);
         const width = 1.6 * ratio * size / SIZE;
+        const ctx = mask.getContext('2d', {willReadFrequently: true});
         if (framing === 'headline') {
-            paintArea(image, headcover, LINE.skin, LINE.ink, width);
+            // The face alone (no neck, no ears), on a grid of fixed squares through the head's centre.
+            onLayer(['skull'], LAYER_HEAD);
+            const cover = coverage(LAYER_HEAD, px);
+            const image = ctx.createImageData(px, px);
+            const permetre = px / (2 * half);
+            const ox = px / 2 + (at.x - across) * permetre;
+            const oy = px / 2 - (at.y - middle) * permetre;
+            const cell = view.grid * permetre;
+            const line = Math.max(1, ratio * 0.75);
+            const ongrid = (i) => {
+                const x = i % px;
+                const y = (i - x) / px;
+                const gx = ((x - ox) % cell + cell) % cell;
+                const gy = ((y - oy) % cell + cell) % cell;
+                return gx < line || gy < line;
+            };
+            for (let i = 0; i < px * px; i++) {
+                if (!cover[i] && ongrid(i)) {
+                    image.data.set([...LINE.grid, 255], i * 4);
+                }
+            }
+            paintArea(image, cover, (i) => (ongrid(i) ? LINE.gridin : LINE.skin), LINE.ink, width);
+            ctx.putImageData(image, 0, 0);
+            return mask.toDataURL('image/png');
+        }
+        // The head (skull, nose, neck; the ears too for a hairstyle) faint, and the part the tile is about.
+        onLayer(framing === 'earline' ? ['skull', 'nose', 'neck'] : ['skull', 'ears', 'nose', 'neck'], LAYER_HEAD);
+        onLayer(framing === 'hairline' ? ['hair'] : ['ears'], LAYER_PART);
+        const headcover = coverage(LAYER_HEAD, px);
+        const image = ctx.createImageData(px, px);
+        paintArea(image, headcover, LINE.skin, LINE.faint, width * 0.8);
+        if (framing === 'earline') {
+            // Which side of the picture the face is on: a point in front of the ear, projected.
+            let forward = 0;
+            if (!stands) {
+                const ahead = new THREE.Vector3(across, middle, at.z - 0.1).project(camera);
+                forward = ahead.x < 0 ? -1 : 1;
+            }
+            paintEar(image, coverage(LAYER_PART, px), forward, width);
         } else {
-            paintArea(image, headcover, LINE.skin, LINE.faint, width * 0.8);
-            paintArea(image, partcover, framing === 'hairline' ? LINE.hair : LINE.ear, LINE.ink, width);
+            paintArea(image, coverage(LAYER_PART, px), LINE.hair, LINE.ink, width);
         }
         ctx.putImageData(image, 0, 0);
         return mask.toDataURL('image/png');

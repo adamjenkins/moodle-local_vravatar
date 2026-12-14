@@ -22,6 +22,10 @@
  * avatar gets. All the icons of one key share one frame (the box round every value of the key drawn),
  * so a short brow shows shorter than a long one. A key's frame and icons are drawn once a page.
  *
+ * A nose alone, seen from the front, reads as a mouth, so a nose is drawn in its place on a face: a faint
+ * outline of the face, the eyes as dots and the mouth as a short line, the nose itself in the ink between them,
+ * all in one fixed frame.
+ *
  * @module     local_vravatar/icons
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -52,6 +56,19 @@ const FEATURE = Object.freeze({eye: 1.6, mouth: 1.4, nose: 1.5});
 /** Ink of the icons (the house line colour) and the pale skin they are drawn on. */
 const INK = '#212529';
 const SKIN = '#f3eee8';
+
+/**
+ * Keys drawn in their place on a face: the width of face the icon shows (m, round the middle of the eyes
+ * and the mouth), the face's outline (half width and half height, m, round the head's centre at y; drawn a little
+ * narrower than the real face, so its sides show in the frame), the eye dots' radius and the mouth line's half
+ * width (m).
+ */
+const CONTEXT = Object.freeze({
+    nose: {span: 0.115, face: {rx: 0.054, ry: 0.078, y: -0.014}, dot: 0.005, mouth: 0.014},
+});
+
+/** The faint lines of a face drawn round a feature. */
+const FAINT = '#adb5bd';
 
 /** Room round a key's frame, as a share of its larger side. */
 const PAD = 0.06;
@@ -88,11 +105,12 @@ const iconLook = (key, value) => {
  * The FaceEnv (avatarface's contract) of an icon: the face drawn on the skin, centred on the canvas.
  *
  * @param {Object} look Appearance.
+ * @param {Object} context CONTEXT of the key, or undefined.
  * @returns {Object} FaceEnv.
  */
-const iconEnv = (look) => {
+const iconEnv = (look, context) => {
     const layout = Face.faceLayout(look);
-    const scale = WORK / FACE_SPAN;
+    const scale = WORK / (context ? context.span : FACE_SPAN);
     // The canvas's middle is the middle of the features (between the eyes and the mouth).
     const middle = (layout.eyeY + layout.mouthY) / 2;
     return {
@@ -113,6 +131,55 @@ const iconEnv = (look) => {
 };
 
 /**
+ * A feature drawn in its place on a face: the face's outline and the eyes faint, the feature in the ink.
+ *
+ * @param {HTMLCanvasElement} feature The feature as its drawer drew it.
+ * @param {Object} env Its FaceEnv.
+ * @param {Object} context CONTEXT of the key.
+ * @returns {HTMLCanvasElement} The picture.
+ */
+const onFace = (feature, env, context) => {
+    // The feature in the ink, its faint shading made firm.
+    const fctx = feature.getContext('2d');
+    const image = fctx.getImageData(0, 0, WORK, WORK);
+    const ink = [33, 37, 41];
+    for (let i = 0; i < image.data.length; i += 4) {
+        const alpha = image.data[i + 3];
+        image.data[i] = ink[0];
+        image.data[i + 1] = ink[1];
+        image.data[i + 2] = ink[2];
+        image.data[i + 3] = alpha < ALPHA ? 0 : Math.min(255, alpha * 2.5);
+    }
+    fctx.putImageData(image, 0, 0);
+    const canvas = document.createElement('canvas');
+    canvas.width = WORK;
+    canvas.height = WORK;
+    const ctx = canvas.getContext('2d');
+    const scale = env.px(1, 0)[0] - env.px(0, 0)[0];
+    const centre = env.px(0, context.face.y);
+    ctx.strokeStyle = FAINT;
+    ctx.fillStyle = FAINT;
+    ctx.lineWidth = WORK * 0.012;
+    ctx.beginPath();
+    ctx.ellipse(centre[0], centre[1], context.face.rx * scale, context.face.ry * scale, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    [-1, 1].forEach((side) => {
+        const at = env.px(side * env.eye.x, env.eye.y);
+        ctx.beginPath();
+        ctx.arc(at[0], at[1], context.dot * scale, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    const mouth = [env.px(-context.mouth, env.mouthY), env.px(context.mouth, env.mouthY)];
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(mouth[0][0], mouth[0][1]);
+    ctx.lineTo(mouth[1][0], mouth[1][1]);
+    ctx.stroke();
+    ctx.drawImage(feature, 0, 0);
+    return canvas;
+};
+
+/**
  * Draw one value of a key on a new canvas.
  *
  * @param {string} key Appearance key.
@@ -128,7 +195,12 @@ const drawValue = (key, value) => {
         return null;
     }
     const look = iconLook(key, value);
-    return DRAWERS[key](ctx, iconEnv(look)) ? canvas : null;
+    const context = CONTEXT[key];
+    const env = iconEnv(look, context);
+    if (!DRAWERS[key](ctx, env)) {
+        return null;
+    }
+    return context ? onFace(canvas, env, context) : canvas;
 };
 
 /**
@@ -198,6 +270,11 @@ export const createIcons = () => {
      */
     const frameOf = (key, values) => {
         if (frames[key] !== undefined) {
+            return frames[key];
+        }
+        if (CONTEXT[key]) {
+            // A feature on a face: the face's own frame, the same for every value.
+            frames[key] = {x: 0, y: 0, side: WORK};
             return frames[key];
         }
         let box = null;
