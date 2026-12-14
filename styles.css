@@ -1128,3 +1128,10 @@
         font-size: 0.65rem;
     }
 }
+
+/* Room under the last row on a phone, so it scrolls clear of a floating button in the corner (local_accessibility's). */
+@media (max-width: 767.98px) {
+    .local-vravatar-js .local-vravatar-section {
+        padding-bottom: 3.5rem;
+    }
+}
