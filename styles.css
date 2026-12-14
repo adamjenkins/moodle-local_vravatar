@@ -190,6 +190,21 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    /* Four or five tiles to a row. */
+    .local-vravatar .local-vravatar-tiles {
+        grid-template-columns: repeat(auto-fill, minmax(4.1rem, 1fr));
+        gap: 0.3rem;
+    }
+
+    .local-vravatar .local-vravatar-tile .local-vravatar-pic {
+        width: 3.25rem;
+        height: 3.25rem;
+    }
+
+    .local-vravatar .local-vravatar-tile-name {
+        font-size: 0.7rem;
+    }
+
     .local-vravatar .local-vravatar-grouphead {
         top: calc(var(--navbar-height, 60px) + 24vh + 3.25rem + var(--local-vravatar-tabs, 4rem));
     }
@@ -521,7 +536,7 @@
 }
 
 .local-vravatar-group {
-    margin-bottom: 1.25rem;
+    margin-bottom: 0.9rem;
 }
 
 /* The heading of a group of choices stays in view under the tabs while its tiles scroll. */
@@ -614,11 +629,12 @@
  * and the keyboard focus.
  */
 
+/* Compact: many small tiles to a row, so a feature's choices are seen together with the avatar. */
 .local-vravatar-tiles {
     display: grid;
-    padding: 0.5rem 0.5rem 0 0;
-    grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
-    gap: 0.5rem;
+    padding: 0.4rem 0.4rem 0 0;
+    grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
+    gap: 0.35rem;
 }
 
 .local-vravatar-tile {
@@ -642,9 +658,9 @@
     flex-direction: column;
     align-items: center;
     height: 100%;
-    padding: 0.4rem 0.25rem 0.45rem;
+    padding: 0.3rem 0.2rem 0.35rem;
     border: 2px solid var(--bs-border-color, #dee2e6);
-    border-radius: 0.75rem;
+    border-radius: 0.6rem;
     background: var(--bs-body-bg, #fff);
     text-align: center;
 }
@@ -663,10 +679,10 @@
 .local-vravatar-tile-input:checked + .local-vravatar-tile-label::after {
     content: "";
     position: absolute;
-    top: -0.5rem;
-    right: -0.5rem;
-    width: 1.4rem;
-    height: 1.4rem;
+    top: -0.4rem;
+    right: -0.4rem;
+    width: 1.15rem;
+    height: 1.15rem;
     border: 2px solid var(--bs-body-bg, #fff);
     border-radius: 50%;
     background: var(--bs-primary, #0f6cbf) url([[pix:local_vravatar|check]]) center / 75% no-repeat;
@@ -678,18 +694,18 @@
 }
 
 .local-vravatar-tile-name {
-    font-size: 0.85rem;
-    line-height: 1.2;
+    font-size: 0.75rem;
+    line-height: 1.15;
 }
 
 .local-vravatar-pic {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 5rem;
-    height: 5rem;
-    margin-bottom: 0.25rem;
-    border-radius: 0.6rem;
+    width: 3.75rem;
+    height: 3.75rem;
+    margin-bottom: 0.2rem;
+    border-radius: 0.45rem;
     background: radial-gradient(circle at 50% 40%, #fffaf2 0%, #e9e1d5 100%);
     overflow: hidden;
 }
@@ -701,6 +717,14 @@
 
 .local-vravatar-js .local-vravatar-pic[data-render] {
     display: flex;
+}
+
+/* Icons and outlines (the choice's shape alone, in ink) on a plain ground. */
+.local-vravatar-pic[data-render="icon"],
+.local-vravatar-pic[data-render="headline"],
+.local-vravatar-pic[data-render="hairline"],
+.local-vravatar-pic[data-render="earline"] {
+    background: #fbf9f6;
 }
 
 .local-vravatar-pic img {
@@ -779,12 +803,12 @@
 
 /* A long list of tiles under the avatar builder's group headings ("Classic", "Hooded and lids" ...). */
 .local-vravatar-subgroup + .local-vravatar-subgroup {
-    margin-top: 0.6rem;
+    margin-top: 0.35rem;
 }
 
 .local-vravatar-sublegend {
-    margin: 0.25rem 0 0;
-    font-size: 0.9rem;
+    margin: 0.2rem 0 0;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--bs-secondary-color, #6a737b);
 }

@@ -335,3 +335,18 @@ Feature: Users design their own VR avatar
     And the field "Watch" in the "#local-vravatar-group-wristleft" "css_element" matches value "1"
     And "#local-vravatar-group-tattoo1" "css_element" should not exist
     And I should not see "Tattoo"
+
+  @javascript
+  Scenario: The up and down keys move through the tiles of a choice and the new choice is said aloud
+    Given I log in as "student1"
+    And I visit "/local/vravatar/index.php"
+    And I click on "Face" "button" in the "[role='tablist']" "css_element"
+    And I press "Brows"
+    And I set the focus on the "#local-vravatar-brows-none" "css_element"
+    # From "No eyebrows", the first of the classic brows, down to the first of the brow shapes in the row below.
+    When I press the down key
+    Then "#local-vravatar-brows-straight:checked" "css_element" should exist
+    And "//p[@data-region='announce'][contains(., 'Eyebrows: Straight')]" "xpath_element" should exist
+    When I press the up key
+    Then "#local-vravatar-brows-none:checked" "css_element" should exist
+    And "//p[@data-region='announce'][contains(., 'Eyebrows: No eyebrows')]" "xpath_element" should exist

@@ -133,16 +133,21 @@ final class designer_test extends \advanced_testcase {
             $this->assertCount(1, $radios[$key]['groups'], $key);
         }
         // What is on the face is drawn closer than the head with its hair (faces round, 2026-12-03).
-        foreach (
-            ['eyes', 'eyespace', 'brows', 'nose', 'mouth', 'cheeks', 'freckles', 'marks', 'lines', 'makeup',
-            'beard'] as $key
-        ) {
+        foreach (['eyespace', 'cheeks', 'freckles', 'marks', 'lines', 'makeup', 'beard'] as $key) {
             $this->assertFalse($radios[$key]['isswatch'], $key);
             $this->assertSame('features', $radios[$key]['options'][1]['render'], $key);
         }
-        foreach (['earshape', 'hairgrey', 'eyewear', 'facelayout'] as $key) {
+        foreach (['hairgrey', 'eyewear', 'facelayout'] as $key) {
             $this->assertFalse($radios[$key]['isswatch'], $key);
             $this->assertSame('face', $radios[$key]['options'][1]['render'], $key);
+        }
+        // The face's drawn features are icons of the choice alone; the head's shape, the hairstyles and the ears are
+        // outlines of the real meshes (editor polish, 2026-12-15).
+        $shown = ['eyes' => 'icon', 'brows' => 'icon', 'nose' => 'icon', 'mouth' => 'icon', 'head' => 'headline',
+            'hair' => 'hairline', 'earshape' => 'earline'];
+        foreach ($shown as $key => $render) {
+            $this->assertFalse($radios[$key]['isswatch'], $key);
+            $this->assertSame([$render], array_values(array_unique(array_column($radios[$key]['options'], 'render'))), $key);
         }
         // Long lists come under the builder's group headings; the group of "none" alone has none.
         $legends = fn($key) => array_column($radios[$key]['groups'], 'legend');

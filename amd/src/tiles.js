@@ -24,6 +24,10 @@
  * the hairstyles, not the noses), and the tab in view is drawn first, one picture at a time between
  * frames, so the page stays responsive.
  *
+ * Some keys get a plainer picture that shows the choice's shape alone: the face's drawn features
+ * (brows, eyes, a nose, a mouth) as icons drawn by the face module (local_vravatar/icons), and the
+ * head's shape, the hairstyles and the ears as outlines of the real meshes, drawn flat with an ink edge.
+ *
  * The pictures are decoration (their tiles are labelled by name), so when the builder or WebGL is
  * missing the tiles simply show their names.
  *
@@ -36,6 +40,7 @@ import * as THREE from 'vrroomruntime_builtin/three-lazy';
 import * as AvatarModel from 'vrroomruntime_builtin/live/avatarmodel-lazy';
 import * as Wardrobe from 'vrroomruntime_builtin/live/avatarwardrobe-lazy';
 import Log from 'core/log';
+import {createIcons, isIcon} from 'local_vravatar/icons';
 
 /** Size of a picture (px, before the device pixel ratio). */
 const SIZE = 112;
@@ -63,6 +68,26 @@ const neutral = (design) => {
     }
     return shown;
 };
+
+/**
+ * Outline pictures (data-render "headline", "hairline", "earline"): the real meshes drawn flat, as filled shapes
+ * with an ink edge in the house line colour. Each has a fixed frame round the head (m: the box's half width and
+ * its middle's height from the head's centre, or from the ears' middle for an ear), so the shapes of one key compare
+ * at one scale, and a view: the camera's turn from the front (degrees; an ear is seen from the side).
+ */
+const OUTLINES = Object.freeze({
+    headline: {half: 0.16, middle: -0.015, turn: 0},
+    hairline: {half: 0.24, middle: -0.07, turn: 0},
+    earline: {half: 0.085, middle: 0, turn: 90, ear: true},
+});
+
+/** Colours of the outline pictures: the house ink, the pale skin, the hair's fill, the ear's fill. */
+const LINE = Object.freeze({ink: [33, 37, 41], skin: [243, 238, 232], hair: [108, 117, 125], ear: [222, 226, 230],
+    faint: [173, 181, 189]});
+
+/** Render layers the outline pictures use to draw only part of the avatar (three.js layers 0-31). */
+const LAYER_HEAD = 21;
+const LAYER_PART = 22;
 
 /** The parts of the head a "features" picture frames: the face and the jaw, without the hair. */
 const FEATURE_PARTS = ['skull', 'facescreen', 'nose', 'beardface', 'beardlower'];
@@ -187,6 +212,16 @@ export const createTiles = (config) => {
     scene.add(fill);
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 50);
     let avatar = null;
+    const icons = createIcons();
+
+    /**
+     * The values of a key that have icon tiles on the page (one frame for them all).
+     *
+     * @param {string} key Appearance key.
+     * @returns {string[]}
+     */
+    const iconValues = (key) => Array.from(document.querySelectorAll('[data-render="icon"]'))
+        .filter((holder) => holder.dataset.key === key).map((holder) => holder.dataset.value);
 
     let drawsize = SIZE;
 
@@ -253,11 +288,158 @@ export const createTiles = (config) => {
         return null;
     };
 
+    const mask = document.createElement('canvas');
+    const flat = new THREE.MeshBasicMaterial({color: 0xffffff, side: THREE.DoubleSide});
+
+    /**
+     * Put every mesh under the objects of some names on a render layer (and only those).
+     *
+     * @param {string[]} names Object names (every object of each name).
+     * @param {number} layer The layer.
+     */
+    const onLayer = (names, layer) => {
+        avatar.group.traverse((node) => node.layers.disable(layer));
+        avatar.group.traverse((node) => {
+            if (names.indexOf(node.name) >= 0) {
+                node.traverse((inner) => inner.layers.enable(layer));
+            }
+        });
+    };
+
+    /**
+     * Render one layer flat and read which pixels it covers.
+     *
+     * @param {number} layer The layer.
+     * @param {number} px Picture size (device px).
+     * @returns {Uint8Array} 1 where the layer is drawn, per pixel.
+     */
+    const coverage = (layer, px) => {
+        camera.layers.set(layer);
+        scene.overrideMaterial = flat;
+        const clear = renderer.getClearAlpha();
+        renderer.setClearAlpha(0);
+        renderer.render(scene, camera);
+        renderer.setClearAlpha(clear);
+        scene.overrideMaterial = null;
+        camera.layers.set(0);
+        mask.width = px;
+        mask.height = px;
+        const ctx = mask.getContext('2d', {willReadFrequently: true});
+        ctx.clearRect(0, 0, px, px);
+        ctx.drawImage(canvas, 0, 0, px, px);
+        const data = ctx.getImageData(0, 0, px, px).data;
+        const out = new Uint8Array(px * px);
+        for (let i = 0; i < out.length; i++) {
+            out[i] = data[i * 4 + 3] > 127 ? 1 : 0;
+        }
+        return out;
+    };
+
+    /**
+     * Paint a covered area into an image: its fill, and its edge (pixels within width of the outside) in a line colour.
+     *
+     * @param {ImageData} image The picture.
+     * @param {Uint8Array} cover coverage().
+     * @param {number[]} fill RGB of the inside (null: none).
+     * @param {number[]} line RGB of the edge.
+     * @param {number} width Edge width (px).
+     */
+    const paintArea = (image, cover, fill, line, width) => {
+        const px = image.width;
+        const r = Math.max(1, Math.round(width));
+        const put = (i, rgb) => {
+            image.data[i * 4] = rgb[0];
+            image.data[i * 4 + 1] = rgb[1];
+            image.data[i * 4 + 2] = rgb[2];
+            image.data[i * 4 + 3] = 255;
+        };
+        for (let y = 0; y < px; y++) {
+            for (let x = 0; x < px; x++) {
+                const i = y * px + x;
+                if (!cover[i]) {
+                    continue;
+                }
+                let edge = false;
+                for (let dy = -r; dy <= r && !edge; dy++) {
+                    for (let dx = -r; dx <= r && !edge; dx++) {
+                        const u = x + dx;
+                        const v = y + dy;
+                        // The picture's own edge is not the shape's: a shape cut by the frame has no line there.
+                        edge = dx * dx + dy * dy <= r * r && u >= 0 && v >= 0 && u < px && v < px && !cover[v * px + u];
+                    }
+                }
+                if (edge) {
+                    put(i, line);
+                } else if (fill) {
+                    put(i, fill);
+                }
+            }
+        }
+    };
+
+    /**
+     * An outline picture of the head's shape, a hairstyle or an ear (OUTLINES).
+     *
+     * @param {Object} design The design (dressed already).
+     * @param {string} framing "headline", "hairline" or "earline".
+     * @param {number} size Picture size (px).
+     * @returns {string|null} A data: URL, or null when the avatar has no head to draw.
+     */
+    const outline = (design, framing, size) => {
+        const view = OUTLINES[framing];
+        const head = avatar.group.getObjectByName('head');
+        if (!head || !head.visible) {
+            return null;
+        }
+        const at = head.getWorldPosition(new THREE.Vector3());
+        if (view.ear) {
+            // Close up on the ear: its height and depth (both ears share them).
+            const ears = new THREE.Box3();
+            avatar.group.traverse((node) => {
+                if (node.name === 'ears') {
+                    ears.union(visibleBox(node));
+                }
+            });
+            if (ears.isEmpty()) {
+                return null;
+            }
+            const centre = ears.getCenter(new THREE.Vector3());
+            at.y = centre.y;
+            at.z = centre.z;
+        }
+        const middle = at.y + view.middle;
+        const distance = view.half / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+        const turn = THREE.MathUtils.degToRad(view.turn);
+        // The avatar faces -z; the ear view turns to its left side (+x), where a single earring is not.
+        camera.position.set(at.x + Math.sin(turn) * distance, middle, at.z - Math.cos(turn) * distance);
+        camera.lookAt(at.x, middle, at.z);
+        camera.updateMatrixWorld();
+        const ratio = renderer.getPixelRatio();
+        const px = Math.round(size * ratio);
+        // The head (skull, ears, nose, neck) and the part the tile is about.
+        onLayer(['skull', 'ears', 'nose', 'neck'], LAYER_HEAD);
+        onLayer(framing === 'hairline' ? ['hair'] : framing === 'earline' ? ['ears'] : [], LAYER_PART);
+        const headcover = coverage(LAYER_HEAD, px);
+        const partcover = framing === 'headline' ? null : coverage(LAYER_PART, px);
+        const ctx = mask.getContext('2d', {willReadFrequently: true});
+        const image = ctx.createImageData(px, px);
+        const width = 1.6 * ratio * size / SIZE;
+        if (framing === 'headline') {
+            paintArea(image, headcover, LINE.skin, LINE.ink, width);
+        } else {
+            paintArea(image, headcover, LINE.skin, LINE.faint, width * 0.8);
+            paintArea(image, partcover, framing === 'hairline' ? LINE.hair : LINE.ear, LINE.ink, width);
+        }
+        ctx.putImageData(image, 0, 0);
+        return mask.toDataURL('image/png');
+    };
+
     /**
      * Draw one design and give it back as an image address.
      *
      * @param {Object} design The design.
-     * @param {string} framing "face" (the head), "features" (the face and the jaw), "bust" (head and shoulders) or
+     * @param {string} framing "headline", "hairline" or "earline" (an outline picture, OUTLINES), "face" (the head),
+     *     "features" (the face and the jaw), "bust" (head and shoulders) or
      *     "whole".
      * @param {number} size Picture size (px).
      * @returns {string} A data: URL.
@@ -267,8 +449,14 @@ export const createTiles = (config) => {
             renderer.setSize(size, size, false);
             drawsize = size;
         }
-        dress(design, framing);
+        dress(design, OUTLINES[framing] ? 'face' : framing);
         avatar.group.updateMatrixWorld(true);
+        if (OUTLINES[framing]) {
+            const drawn = outline(design, framing, size);
+            if (drawn) {
+                return drawn;
+            }
+        }
         const head = avatar.group.getObjectByName('head');
         const near = closeUp(framing, head);
         if (near) {
@@ -375,7 +563,9 @@ export const createTiles = (config) => {
         paint(design, holders, first) {
             const jobs = [];
             holders.forEach((holder) => {
-                const sig = signature(design, holder.dataset.key);
+                // An icon never depends on the rest of the design: drawn once.
+                const icon = holder.dataset.render === 'icon' && isIcon(holder.dataset.key);
+                const sig = icon ? 'icon' : signature(design, holder.dataset.key);
                 if (holder.dataset.sig === sig || holder.dataset.want === sig) {
                     return;
                 }
@@ -385,7 +575,11 @@ export const createTiles = (config) => {
                     if (holder.dataset.want !== sig) {
                         return;
                     }
-                    show(holder, draw(tileDesign(design, holder.dataset.key, holder.dataset.value), holder.dataset.render));
+                    const url = icon ? icons.draw(holder.dataset.key, holder.dataset.value, iconValues(holder.dataset.key), SIZE) :
+                        draw(tileDesign(design, holder.dataset.key, holder.dataset.value), holder.dataset.render);
+                    if (url) {
+                        show(holder, url);
+                    }
                     holder.dataset.sig = sig;
                 });
             });

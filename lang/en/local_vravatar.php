@@ -35,6 +35,7 @@ $string['ankle_none'] = 'None';
 $string['anklegroup_anklets'] = 'Anklets';
 $string['ankleleft'] = 'Left ankle';
 $string['ankleright'] = 'Right ankle';
+$string['announcechoice'] = '{$a->what}: {$a->choice}';
 $string['beard'] = 'Facial hair';
 $string['beard_boxed'] = 'Short boxed beard';
 $string['beard_chevron'] = 'Chevron';

@@ -41,6 +41,7 @@ import {createTiles} from 'local_vravatar/tiles';
 import {setupTabs, setupCostumeFilter, setupParts} from 'local_vravatar/tabs';
 import {buildHand} from 'local_vravatar/handmodels';
 import {setupCoach} from 'local_vravatar/coach';
+import {setupTileGrid} from 'local_vravatar/tilegrid';
 
 /** Speed of the idle sway (radians per second at its middle, halved). */
 const SPIN_SPEED = 0.25;
@@ -1576,6 +1577,8 @@ export const init = async(config = null) => {
         });
     });
 
+    // The tiles as a grid for the up and down keys; each new choice said aloud.
+    setupTileGrid(form, root.querySelector('[data-region="announce"]'));
 
     form.addEventListener('change', (e) => {
         // A costume that brings a hat (the pirates' tricorne) puts it on when nothing else is on the head.
