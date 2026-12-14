@@ -554,11 +554,18 @@
                                 {{#help}}<p class="local-vravatar-parthelp small text-muted">{{help}}</p>{{/help}}
                             {{#items}}
                                 {{#radio}}
-                                    <fieldset class="local-vravatar-group" id="{{id}}">
+                                    <fieldset class="local-vravatar-group local-vravatar-row" id="{{id}}" data-region="row">
                                         <legend class="visually-hidden">{{legend}}</legend>
-                                        <div class="local-vravatar-grouphead" aria-hidden="true">
-                                            {{legend}}{{#isswatch}}<span class="local-vravatar-chosen" data-region="chosen"></span>{{/isswatch}}
+                                        <div class="local-vravatar-grouphead">
+                                            <span aria-hidden="true">{{legend}}{{#isswatch}}<span class="local-vravatar-chosen" data-region="chosen"></span>{{/isswatch}}</span>
+                                            <span class="local-vravatar-rowbuttons" aria-hidden="true">
+                                                <button type="button" class="local-vravatar-rowbutton" data-action="rowback" tabindex="-1"
+                                                    title="{{#str}}rowback, local_vravatar{{/str}}">{{#pix}}t/left, core{{/pix}}</button>
+                                                <button type="button" class="local-vravatar-rowbutton" data-action="rowon" tabindex="-1"
+                                                    title="{{#str}}rowon, local_vravatar{{/str}}">{{#pix}}t/right, core{{/pix}}</button>
+                                            </span>
                                         </div>
+                                        <div class="local-vravatar-track" data-region="track">
                                         {{#groups}}
                                             <div class="local-vravatar-subgroup"{{#legend}} role="group" aria-labelledby="{{id}}-label"{{/legend}}>
                                                 {{#legend}}<div class="local-vravatar-sublegend" id="{{id}}-label">{{legend}}</div>{{/legend}}
@@ -589,6 +596,7 @@
                                                 </div>
                                             </div>
                                         {{/groups}}
+                                        </div>
                                     </fieldset>
                                 {{/radio}}
                                 {{#costume}}

@@ -151,15 +151,15 @@
         position: sticky;
         top: var(--navbar-height, 60px);
         z-index: 4;
-        /* The 3D view (24vh) and, under it, the toolbar's own strip, so no button covers the avatar. */
-        height: calc(24vh + 3.25rem);
+        /* The 3D view (20vh, leaving room for three rows of choices) and, under it, the toolbar's own strip. */
+        height: calc(20vh + 3.25rem);
         aspect-ratio: auto;
         border-radius: 0 0 0.5rem 0.5rem;
     }
 
     .local-vravatar-js .local-vravatar-tablist {
         position: sticky;
-        top: calc(var(--navbar-height, 60px) + 24vh + 3.25rem);
+        top: calc(var(--navbar-height, 60px) + 20vh + 3.25rem);
         z-index: 3;
         flex-wrap: nowrap;
         gap: 0.1rem;
@@ -206,7 +206,7 @@
     }
 
     .local-vravatar .local-vravatar-grouphead {
-        top: calc(var(--navbar-height, 60px) + 24vh + 3.25rem + var(--local-vravatar-tabs, 4rem));
+        top: calc(var(--navbar-height, 60px) + 20vh + 3.25rem + var(--local-vravatar-tabs, 4rem));
     }
 
     /* Nearer the edge and smaller on a small preview, so the avatar stays in view. */
@@ -951,4 +951,132 @@
 .local-vravatar-credits ul {
     margin: 0.5rem 0 0;
     padding-left: 1.25rem;
+}
+
+/*
+ * Rows: each feature's choices are one row that scrolls sideways (a carousel), the rows stacked, so the features of a
+ * part are seen together. The builder's group headings ("Classic", "Shapes" ...) label their stretch of the row.
+ * The row fills the column before it scrolls; arrow buttons scroll it for a mouse, and its ends fade where more
+ * choices are (tilegrid.js sets data-more).
+ */
+.local-vravatar-row {
+    min-width: 0;
+    margin-bottom: 0.6rem;
+}
+
+.local-vravatar .local-vravatar-row .local-vravatar-grouphead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0;
+    padding: 0.15rem 0;
+}
+
+.local-vravatar-rowbuttons {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.local-vravatar-rowbutton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 50%;
+    background: var(--bs-body-bg, #fff);
+    color: var(--bs-body-color, #1d2125);
+}
+
+.local-vravatar-rowbutton .icon {
+    margin: 0;
+}
+
+.local-vravatar-rowbutton:disabled {
+    opacity: 0.3;
+}
+
+.local-vravatar-row:not([data-more]) .local-vravatar-rowbuttons {
+    visibility: hidden;
+}
+
+.local-vravatar-track {
+    display: flex;
+    gap: 0.35rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    padding-bottom: 0.25rem;
+}
+
+.local-vravatar-row[data-more="on"] .local-vravatar-track {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+
+.local-vravatar-row[data-more="back"] .local-vravatar-track {
+    mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+}
+
+.local-vravatar-row[data-more="both"] .local-vravatar-track {
+    mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}
+
+.local-vravatar-track .local-vravatar-subgroup {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+}
+
+.local-vravatar-track .local-vravatar-subgroup + .local-vravatar-subgroup {
+    margin-top: 0;
+    padding-left: 0.4rem;
+    border-left: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+.local-vravatar-track .local-vravatar-sublegend {
+    margin: 0;
+    font-size: 0.72rem;
+    white-space: nowrap;
+}
+
+.local-vravatar-track .local-vravatar-tiles,
+.local-vravatar-track .local-vravatar-swatchgrid {
+    display: flex;
+    flex-wrap: nowrap;
+    padding: 0.4rem 0 0;
+    gap: 0.35rem;
+}
+
+.local-vravatar-track .local-vravatar-tile {
+    flex: 0 0 4.75rem;
+    scroll-snap-align: start;
+}
+
+.local-vravatar-track .local-vravatar-tile-swatch {
+    flex: 0 0 auto;
+}
+
+@media (max-width: 767.98px) {
+    .local-vravatar-track .local-vravatar-tile {
+        flex-basis: 4rem;
+    }
+
+    .local-vravatar .local-vravatar-track .local-vravatar-tile .local-vravatar-pic {
+        width: 3rem;
+        height: 3rem;
+    }
+
+    /* A touch scrolls the row; the buttons are for a mouse. */
+    .local-vravatar-rowbuttons {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .local-vravatar-track {
+        scroll-behavior: auto;
+    }
 }

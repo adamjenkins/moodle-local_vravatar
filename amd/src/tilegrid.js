@@ -14,12 +14,15 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * The designer's tiles as a grid for the keyboard, and the choice said aloud.
+ * The designer's choices as rows for the keyboard and the mouse, and the choice said aloud.
  *
- * Each tile is a real radio button, so Tab reaches the chosen tile of a group and the left and right
- * arrow keys step through the group as on any form. Here the up and down arrow keys move to the tile
- * above or below (the nearest one in the row, across the group's headed parts), and every new choice,
- * by the keyboard or a click, is said in a polite live region: "Eyebrows: Arched".
+ * Each feature's tiles are one row that scrolls sideways (templates/designer.mustache, data-region="row").
+ * Each tile is a real radio button, so Tab reaches the chosen tile of a row and the left and right arrow
+ * keys step along it as on any form; the tile chosen scrolls into view. The up and down arrow keys move to
+ * the row above or below, onto its chosen tile, without changing anything (in a grid of tiles that wraps,
+ * such as the costumes, to the tile above or below). The row's buttons scroll it for a mouse, and its ends
+ * fade where it has more (data-more: "on", "back" or "both"). Every new choice, by the keyboard or a click,
+ * is said in a polite live region: "Eyebrows: Arched".
  *
  * @module     local_vravatar/tilegrid
  * @copyright  2026 Adam Jenkins <adam@wisecat.net>
@@ -30,6 +33,86 @@ import {getString} from 'core/str';
 
 /** Selector of a tile's radio button (picture tiles and swatches). */
 const TILE = 'input.local-vravatar-tile-input[type="radio"]';
+
+/** Share of a row's width its buttons scroll it by. */
+const PAGE = 0.8;
+
+/**
+ * Whether motion should be kept to a minimum.
+ *
+ * @returns {boolean}
+ */
+const still = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Mark which ends of a row have more choices beyond them, and enable its buttons to match.
+ *
+ * @param {HTMLElement} row The row (data-region="row").
+ */
+const markMore = (row) => {
+    const track = row.querySelector('[data-region="track"]');
+    if (!track) {
+        return;
+    }
+    const back = track.scrollLeft > 2;
+    const on = track.scrollLeft + track.clientWidth < track.scrollWidth - 2;
+    if (back || on) {
+        row.dataset.more = back && on ? 'both' : (back ? 'back' : 'on');
+    } else {
+        delete row.dataset.more;
+    }
+    row.querySelectorAll('[data-action="rowback"]').forEach((button) => {
+        button.disabled = !back;
+    });
+    row.querySelectorAll('[data-action="rowon"]').forEach((button) => {
+        button.disabled = !on;
+    });
+};
+
+/**
+ * Scroll a tile's row so the tile is in view: to the middle, or just enough.
+ *
+ * @param {HTMLInputElement} input The tile's radio button.
+ * @param {boolean} middle Put it in the middle of the row.
+ */
+const reveal = (input, middle) => {
+    const track = input.closest('[data-region="track"]');
+    const tile = input.closest('.local-vravatar-tile');
+    if (!track || !tile || !track.clientWidth) {
+        return;
+    }
+    const left = tile.getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
+    const right = left + tile.offsetWidth;
+    let to = null;
+    if (middle) {
+        to = left - (track.clientWidth - tile.offsetWidth) / 2;
+    } else if (left < track.scrollLeft) {
+        to = left - 8;
+    } else if (right > track.scrollLeft + track.clientWidth) {
+        to = right - track.clientWidth + 8;
+    }
+    if (to !== null) {
+        track.scrollTo({left: Math.max(0, to), behavior: middle || still() ? 'auto' : 'smooth'});
+    }
+};
+
+/**
+ * The row above or below a row, among the rows shown, and the tile to go to in it: its chosen one, else its first.
+ *
+ * @param {HTMLFormElement} form The designer form.
+ * @param {HTMLElement} row The row the focus is in.
+ * @param {number} way -1 up, +1 down.
+ * @returns {HTMLInputElement|null}
+ */
+const rowAcross = (form, row, way) => {
+    const rows = Array.from(form.querySelectorAll('[data-region="row"]')).filter((r) => r.offsetParent !== null);
+    const next = rows[rows.indexOf(row) + way];
+    if (!next) {
+        return null;
+    }
+    const tiles = Array.from(next.querySelectorAll(TILE));
+    return tiles.find((input) => input.checked) || tiles[0] || null;
+};
 
 /**
  * The radio buttons of a group that are shown, in page order.
@@ -102,7 +185,19 @@ export const setupTileGrid = (form, region) => {
             return;
         }
         e.preventDefault();
-        const to = tileAcross(shownInGroup(form, from.name), from, e.key === 'ArrowUp' ? -1 : 1);
+        const way = e.key === 'ArrowUp' ? -1 : 1;
+        const row = from.closest('[data-region="row"]');
+        if (row) {
+            // To the row above or below, onto what is chosen there: moving between features changes nothing.
+            const to = rowAcross(form, row, way);
+            if (to) {
+                to.focus({preventScroll: true});
+                to.closest('.local-vravatar-tile').scrollIntoView({block: 'nearest', behavior: still() ? 'auto' : 'smooth'});
+                reveal(to, false);
+            }
+            return;
+        }
+        const to = tileAcross(shownInGroup(form, from.name), from, way);
         if (!to) {
             return;
         }
@@ -112,6 +207,45 @@ export const setupTileGrid = (form, region) => {
             to.checked = true;
             to.dispatchEvent(new Event('input', {bubbles: true}));
             to.dispatchEvent(new Event('change', {bubbles: true}));
+        }
+    });
+    // The rows: each opens on its chosen tile when it is first shown, and marks its ends as it scrolls or resizes.
+    form.querySelectorAll('[data-region="row"]').forEach((row) => {
+        const track = row.querySelector('[data-region="track"]');
+        if (!track) {
+            return;
+        }
+        let shown = false;
+        track.addEventListener('scroll', () => markMore(row), {passive: true});
+        const sized = () => {
+            if (!shown && track.clientWidth) {
+                shown = true;
+                const chosen = Array.from(track.querySelectorAll(TILE)).find((input) => input.checked);
+                if (chosen) {
+                    reveal(chosen, true);
+                }
+            }
+            markMore(row);
+        };
+        if (typeof ResizeObserver === 'function') {
+            new ResizeObserver(sized).observe(track);
+        }
+        sized();
+        row.addEventListener('click', (e) => {
+            const button = e.target.closest('[data-action="rowback"], [data-action="rowon"]');
+            if (!button) {
+                return;
+            }
+            e.preventDefault();
+            const sign = button.dataset.action === 'rowon' ? 1 : -1;
+            track.scrollBy({left: sign * track.clientWidth * PAGE, behavior: still() ? 'auto' : 'smooth'});
+        });
+    });
+    // The tile chosen comes into view in its row (the left and right keys, a click near an end, a random look).
+    form.addEventListener('change', (e) => {
+        const input = e.target;
+        if (input instanceof HTMLInputElement && input.matches(TILE) && input.checked) {
+            reveal(input, false);
         }
     });
     if (!region) {

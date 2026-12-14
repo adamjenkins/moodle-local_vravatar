@@ -337,17 +337,20 @@ Feature: Users design their own VR avatar
     And I should not see "Tattoo"
 
   @javascript
-  Scenario: The up and down keys move through the tiles of a choice and the new choice is said aloud
+  Scenario: Each feature is a row: the right key chooses along it, the down and up keys move between rows
     Given I log in as "student1"
     And I visit "/local/vravatar/index.php"
     And I click on "Face" "button" in the "[role='tablist']" "css_element"
     And I press "Brows"
     And I set the focus on the "#local-vravatar-brows-none" "css_element"
-    # From "No eyebrows", the first of the classic brows, down to the first of the brow shapes in the row below.
-    When I press the down key
+    # Along the eyebrows' row, from "No eyebrows" to the next, which is chosen and said.
+    When I press the right key
     # The field steps read whether a tile is chosen now; a ":checked" CSS step reads the page's first HTML.
-    Then the field with xpath "//input[@id='local-vravatar-brows-straight']" matches value "1"
-    And "//p[@data-region='announce'][contains(., 'Eyebrows: Straight')]" "xpath_element" should exist
+    Then the field with xpath "//input[@id='local-vravatar-brows-thin']" matches value "1"
+    And "//p[@data-region='announce'][contains(., 'Eyebrows: Thin')]" "xpath_element" should exist
+    # Down to the brow colour's row, onto its chosen colour, and back up onto the brows chosen: nothing changes.
+    When I press the down key
+    Then the focused element is "#local-vravatar-browcolor-hair" "css_element"
     When I press the up key
-    Then the field with xpath "//input[@id='local-vravatar-brows-none']" matches value "1"
-    And "//p[@data-region='announce'][contains(., 'Eyebrows: No eyebrows')]" "xpath_element" should exist
+    Then the focused element is "#local-vravatar-brows-thin" "css_element"
+    And the field with xpath "//input[@id='local-vravatar-brows-thin']" matches value "1"
