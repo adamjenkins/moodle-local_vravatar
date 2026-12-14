@@ -56,8 +56,12 @@ const markMore = (row) => {
     }
     const back = track.scrollLeft > 2;
     const on = track.scrollLeft + track.clientWidth < track.scrollWidth - 2;
-    if (back || on) {
-        row.dataset.more = back && on ? 'both' : (back ? 'back' : 'on');
+    if (back && on) {
+        row.dataset.more = 'both';
+    } else if (back) {
+        row.dataset.more = 'back';
+    } else if (on) {
+        row.dataset.more = 'on';
     } else {
         delete row.dataset.more;
     }
