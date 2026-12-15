@@ -41,9 +41,13 @@ becomes the costume made in code nearest to it (`design::RETIRED_OUTFITS`).
 
 The page shows a 3D preview beside the choices, and the choices on tabs: **Looks** (six
 ready-made looks and *Surprise me* to start from), Face, Hair, Body, Costume, Hands and Extras.
-Every part is a picture tile of the user's own avatar with that part (long lists under group
-headings), and every colour and skin tone is a named swatch (the names are read out by screen
-readers). No choice is named, grouped or ordered by gender. **Undo** and **Redo** step
+Every part is a picture tile: of the user's own avatar with that part, or for the brows, eyes,
+nose and mouth a small picture of the feature on a faint face, and for the head's shape, the
+hairstyles and the ears an outline of the real shape. Every colour and skin tone is a named swatch
+(the names are read out by screen readers). Each feature's choices are one row that scrolls
+sideways, the rows stacked: the left and right keys choose along a row (the way they point, in a
+right-to-left language too), the up and down keys move between rows, and each new choice is read
+out. No choice is named, grouped or ordered by gender. **Undo** and **Redo** step
 through the changes, the **Save** bar stays at the bottom of the window and says when there are
 unsaved changes, and **Reset to default** and **Stop using my avatar** (back to the standard look)
 are below. On a first visit short tips over the preview name the next step (pick a look, change a

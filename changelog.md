@@ -3,7 +3,24 @@
 All notable changes to this plugin are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.2.7] - 2026-12-15
+
+### Added
+
+- Picture icons for each brow, eye, nose and mouth choice, drawn by the avatar's own face code
+  (`vrroomruntime_builtin/live/avatarface-lazy`: `faceLayout`, `drawBrows`, `drawEyes`, `drawNose`, `drawMouth`) on a
+  faint face between the eyes and the mouth; outlines of the real head shapes (without the neck, on a guide grid),
+  hairstyles and ears (with rim and bowl) (`amd/src/icons.js`, `amd/src/tiles.js`).
+- Each new choice is said aloud (`announcechoice`).
+
+### Changed
+
+- Each feature's choices are one row that scrolls sideways, the rows stacked; the left and right keys choose along a
+  row, the up and down keys move between rows; "Earlier choices" and "More choices" buttons (`rowback`, `rowon`) and
+  faded ends for a mouse (`amd/src/tilegrid.js`, `templates/designer.mustache`, `styles.css`).
+- On a phone: the part buttons in one line that scrolls, tighter rows, the choices a screen tall so the preview strip
+  sticks on any part, Save at the bottom of the screen under the rows, and room under the last row so it scrolls clear
+  of a floating corner button (`styles.css`).
 
 ### Fixed
 
@@ -12,6 +29,18 @@ All notable changes to this plugin are documented here. The format follows
   faded ends and scroll with their "Earlier choices" and "More choices" buttons the right way in such a language too
   (`amd/src/tilegrid.js`). Tested in `tests/js/rtl.test.mjs`, the plugin's first node test
   (`node --import ./tests/js/support/amd-names.mjs --test tests/js/*.mjs`).
+
+### Tests
+
+- Behat (`tests/behat/designer.feature`): reads whether a tile is chosen through the field step (a `:checked` CSS step
+  read the page's first HTML); the rows and their keys. PHPUnit `tests/output/designer_test.php`: the rows' context.
+
+### Unchanged
+
+- Still needs mod_vrroom and vrroomruntime_builtin 2026120200 (0.2.5), and `composer.json` `^0.2.5`: the icons call
+  only `faceLayout`, `drawBrows`, `drawEyes`, `drawNose` and `drawMouth`, which mod_vrroom v0.2.5 exports with the same
+  signatures (`git show v0.2.5:runtime/builtin/amd/src/live/avatarface-lazy.js`); with older face code the icons
+  draw that version's faces, as the avatars do.
 
 ## [0.2.6] - 2026-12-11
 

@@ -1,5 +1,31 @@
 # Changes
 
+## 0.2.7 (2026-12-15) — BETA
+
+- **Picture icons in the designer.** Each brow, eye, nose and mouth choice shows a small picture drawn by the
+  avatar's own face code, on a faint face so you can see where it sits. Head shapes, hairstyles and ears show as
+  outlines of the real shapes.
+- **One row per feature.** Each feature's choices are now one row that scrolls sideways, with the rows stacked. The
+  left and right keys choose along a row and the up and down keys move between rows. Each new choice is read out to
+  screen readers. With a mouse, "Earlier choices" and "More choices" buttons and faded ends show there is more.
+- **The designer on a phone.** The part buttons sit in one line that scrolls, the rows are tighter, and Save stays
+  at the bottom of the screen under the rows, clear of a floating corner button.
+- **Right-to-left languages.** The part tabs and the rows' arrow keys, faded ends and buttons follow the page's
+  direction.
+
+Needs VR room 0.2.5 or later (version 2026120200), with its built-in run mode 0.2.5 (2026120200), as
+0.2.6 did: the new icons use only face-drawing functions that 0.2.5 already has.
+
+### Updating
+
+Replace the plugin's files and run the site upgrade. There is no database change in this release.
+
+### Known gaps
+
+- Nothing in this release has been tried in a headset yet.
+- Live rooms with real voice audio have not been tried with these avatars.
+- The designer has not been tried in Firefox.
+
 ## 0.2.6 (2026-12-11) — BETA
 
 - **Designer tabs on a phone.** The eight tabs no longer squeeze their names out of the tab
