@@ -5,6 +5,14 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- In a right-to-left language the designer's part tabs go the way the arrow keys point: the right key reaches the
+  tab on the right, the one before (`amd/src/tabs.js`). The designer's rows of choices, new since 0.2.6, show their
+  faded ends and scroll with their "Earlier choices" and "More choices" buttons the right way in such a language too
+  (`amd/src/tilegrid.js`). Tested in `tests/js/rtl.test.mjs`, the plugin's first node test
+  (`node --import ./tests/js/support/amd-names.mjs --test tests/js/*.mjs`).
+
 ## [0.2.6] - 2026-12-11
 
 ### Fixed

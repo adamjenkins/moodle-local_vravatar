@@ -73,10 +73,10 @@ export const setupTabs = (root, onSelect, first = 0) => {
         tab.addEventListener('click', () => select(i, false));
         tab.addEventListener('keydown', (e) => {
             let next = null;
-            if (e.key === 'ArrowRight') {
-                next = (i + 1) % tabs.length;
-            } else if (e.key === 'ArrowLeft') {
-                next = (i - 1 + tabs.length) % tabs.length;
+            // The right key goes to the tab on the right: the next one, or the one before in a right-to-left language.
+            const forward = window.getComputedStyle(list).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                next = e.key === forward ? (i + 1) % tabs.length : (i - 1 + tabs.length) % tabs.length;
             } else if (e.key === 'Home') {
                 next = 0;
             } else if (e.key === 'End') {

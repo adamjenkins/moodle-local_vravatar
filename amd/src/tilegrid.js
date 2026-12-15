@@ -45,6 +45,15 @@ const PAGE = 0.8;
 const still = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
+ * Whether an element runs right to left (a right-to-left language): its row then scrolls from scrollLeft 0 down to
+ * negative values, as Chrome and Firefox report it.
+ *
+ * @param {HTMLElement} el The element.
+ * @returns {boolean}
+ */
+const isRtl = (el) => window.getComputedStyle(el).direction === 'rtl';
+
+/**
  * Mark which ends of a row have more choices beyond them, and enable its buttons to match.
  *
  * @param {HTMLElement} row The row (data-region="row").
@@ -54,8 +63,10 @@ const markMore = (row) => {
     if (!track) {
         return;
     }
-    const back = track.scrollLeft > 2;
-    const on = track.scrollLeft + track.clientWidth < track.scrollWidth - 2;
+    // How far the row is scrolled from its start, in either direction.
+    const from = isRtl(track) ? -track.scrollLeft : track.scrollLeft;
+    const back = from > 2;
+    const on = from + track.clientWidth < track.scrollWidth - 2;
     if (back && on) {
         row.dataset.more = 'both';
     } else if (back) {
@@ -241,7 +252,8 @@ export const setupTileGrid = (form, region) => {
                 return;
             }
             e.preventDefault();
-            const sign = button.dataset.action === 'rowon' ? 1 : -1;
+            // Towards the row's end (its left in a right-to-left language) or its start.
+            const sign = (button.dataset.action === 'rowon' ? 1 : -1) * (isRtl(track) ? -1 : 1);
             track.scrollBy({left: sign * track.clientWidth * PAGE, behavior: still() ? 'auto' : 'smooth'});
         });
     });
